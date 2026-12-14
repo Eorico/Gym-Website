@@ -1,15 +1,18 @@
-"""Procedural pixel-art mascot: "Rex", a buzz-cut boy with big muscles.
+"""Procedural pixel-art characters for GYM PREDATOR.
 
-The character is a small cutout rig on a 64x64 grid. A ``Pose`` moves the
-joints (shoulder -> elbow -> hand), the biceps size, the body bob and the face;
-every pose is rendered from the same parts, so all animations stay on-model.
+One cutout rig on a 64x64 grid, many skins. A ``Character`` is a skin
+(skin tone, hairstyle, tank top, shorts, forearm size, face); a ``Pose``
+moves the rig's joints (shoulder -> elbow -> hand), the muscle pump, the body
+bob and the expression. Every character plays every animation, so the mascot
+and the trainer portraits are one consistent family.
 
-Each part is drawn on its own layer and gets:
-  * automatic cel-shading (dark rim bottom-right, 1px highlight top-left), and
-  * a thick dark outline (silhouette dilated by one grid pixel),
-which gives the chunky, flat cartoon look. Frames are scaled up with
-nearest-neighbour and packed side by side into sprite sheets that CSS plays
-with ``steps()``.
+The look is an original cartoon strongman: skinny upper arms with huge
+forearms, a square jaw and a squinting grin.
+
+Each part is drawn on its own mask, then gets automatic cel-shading (dark rim
+bottom-right, 1px highlight top-left) and a thick dark outline, which gives the
+chunky, flat cartoon look. Frames are scaled with nearest-neighbour and packed
+into sprite sheets that CSS plays with ``steps()``.
 """
 
 import math
@@ -20,23 +23,74 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 GRID = 64
 SCALE = 4
 
-OUTLINE = (27, 20, 38, 255)
-PALETTE = {
-    # name: (base, shade, highlight)
-    "skin": ((244, 181, 139), (215, 138, 95), (255, 214, 182)),
-    "hair": ((96, 76, 84), (66, 50, 60), (132, 108, 116)),  # short stubble, not a solid helmet
-    "top": ((229, 37, 58), (168, 20, 42), (255, 107, 107)),
-    "shorts": ((43, 58, 140), (29, 39, 102), (72, 92, 186)),
-    "shoe": ((255, 255, 255), (201, 198, 221), (255, 255, 255)),
-}
+Colour = tuple[int, int, int]
+Tone = tuple[Colour, Colour, Colour]  # base, shade, highlight
+Point = tuple[float, float]
+
+OUTLINE = (27, 20, 38)
 EYE = (27, 20, 38)
 WHITE = (255, 255, 255)
-BLUSH = (255, 143, 143)
 MOUTH = (122, 31, 43)
 SPARKLE = (255, 210, 63)
 GROUND = (27, 20, 38, 46)
+RED = (229, 37, 58)
 
-Point = tuple[float, float]
+SHOE: Tone = ((255, 255, 255), (201, 198, 221), (255, 255, 255))
+
+
+@dataclass(frozen=True)
+class Character:
+    name: str
+    skin: Tone
+    hair: Tone
+    hairstyle: str            # quiff | swept | buzz
+    top: Tone
+    stripes: tuple[Colour, ...] = ()
+    shorts: Tone = ((52, 50, 64), (34, 32, 44), (82, 80, 98))
+    forearm: float = 1.0      # forearm size multiplier
+    headband: Colour | None = None
+    blush: Colour = (236, 120, 110)
+    backdrop: Colour = (255, 236, 179)
+
+
+ICO = Character(
+    name="Ico",
+    skin=((198, 134, 92), (158, 98, 64), (226, 170, 126)),
+    hair=((38, 28, 30), (20, 14, 18), (78, 62, 62)),
+    hairstyle="quiff",
+    top=((36, 32, 44), (18, 16, 24), (74, 68, 88)),
+    stripes=(RED, WHITE),
+    forearm=1.25,
+    backdrop=(255, 214, 214),
+)
+
+DAVID = Character(
+    name="David",
+    skin=((243, 200, 166), (214, 156, 120), (255, 224, 196)),
+    hair=((150, 104, 62), (108, 72, 40), (196, 148, 96)),
+    hairstyle="swept",
+    top=((44, 44, 52), (24, 24, 30), (88, 88, 100)),
+    stripes=((76, 201, 240),),
+    shorts=((40, 58, 120), (26, 38, 86), (70, 92, 170)),
+    forearm=1.1,
+    backdrop=(208, 238, 255),
+)
+
+EBUM = Character(
+    name="E-bum",
+    skin=((222, 160, 118), (186, 122, 84), (244, 194, 152)),
+    hair=((232, 196, 92), (190, 150, 56), (255, 230, 150)),
+    hairstyle="buzz",
+    top=((255, 210, 63), (214, 160, 20), (255, 236, 150)),
+    stripes=(OUTLINE,),
+    shorts=((36, 32, 44), (18, 16, 24), (74, 68, 88)),
+    forearm=1.35,
+    headband=RED,
+    backdrop=(214, 247, 226),
+)
+
+MASCOT = ICO
+TRAINERS = {"ico": ICO, "david": DAVID, "ebum": EBUM}
 
 
 @dataclass(frozen=True)
@@ -44,8 +98,8 @@ class Arm:
     shoulder: Point
     elbow: Point
     hand: Point
-    bulge: float = 1.0          # biceps size multiplier
-    bulge_side: int = -1        # -1 bulge toward smaller y (up), +1 toward the outside
+    pump: float = 1.0           # muscle size multiplier for this frame
+    bulge_side: int = -1        # -1 biceps bulge up, +1 toward the outside
     open_hand: bool = False
 
 
@@ -55,7 +109,6 @@ class Pose:
     right: Arm
     body_dy: int = 0            # torso/head bob (feet stay planted)
     face: str = "grin"          # grin | smile | blink
-    brows: str = "flat"         # flat | power
     sparkles: tuple[Point, ...] = field(default_factory=tuple)
 
 
@@ -75,38 +128,34 @@ class _SolidDraw:
         return solid
 
 
-def _dist(a: Point, b: Point) -> float:
-    return math.hypot(b[0] - a[0], b[1] - a[1])
-
-
 class MascotRenderer:
-    def __init__(self, grid: int = GRID, scale: int = SCALE):
+    def __init__(self, character: Character = MASCOT, grid: int = GRID, scale: int = SCALE):
+        self.character = character
         self.grid = grid
         self.scale = scale
 
     # ------------------------------------------------------------------ #
     # Public API
     # ------------------------------------------------------------------ #
-    def frame(self, pose: Pose) -> Image.Image:
+    def frame(self, pose: Pose, scaled: bool = True) -> Image.Image:
+        c = self.character
         canvas = Image.new("RGBA", (self.grid, self.grid), (0, 0, 0, 0))
         dy = pose.body_dy
         self._ground(canvas)
         # Back to front.
-        self._part(canvas, "skin", lambda d: self._legs(d))
-        self._part(canvas, "shoe", lambda d: self._shoes(d), detail=self._shoe_stripes)
-        self._part(canvas, "shorts", lambda d: d.rectangle([23, 44, 40, 51]), detail=self._shorts_seam)
-        for arm in self._arms_behind(pose):
+        self._part(canvas, c.skin, self._legs)
+        self._part(canvas, SHOE, self._shoes, detail=self._shoe_stripes)
+        self._part(canvas, c.shorts, lambda d: d.rectangle([23, 44, 40, 51]), detail=self._shorts_seam)
+        self._part(canvas, c.skin, lambda d: d.rectangle([29, 26 + dy, 35, 32 + dy]))  # neck
+        self._part(canvas, c.top, lambda d: self._torso(d, dy), detail=lambda cv: self._top_detail(cv, dy))
+        for arm in (pose.left, pose.right):  # arms sit in front so the big forearms always read
             self._arm(canvas, arm, dy)
-        self._part(canvas, "skin", lambda d: d.rectangle([29, 27 + dy, 35, 32 + dy]))  # neck
-        self._part(canvas, "top", lambda d: self._torso(d, dy), detail=lambda c: self._top_detail(c, dy))
-        for arm in self._arms_front(pose):
-            self._arm(canvas, arm, dy)
-        self._part(canvas, "skin", lambda d: self._ears(d, dy))
-        self._part(canvas, "skin", lambda d: d.ellipse([20, 6 + dy, 44, 29 + dy]),
-                   detail=lambda c: self._face(c, pose, dy))
-        self._part(canvas, "hair", lambda d: self._hair(d, dy), detail=lambda c: self._buzz(c, dy),
-                   clip=lambda d: d.ellipse([20, 6 + dy, 44, 29 + dy]))
+        self._part(canvas, c.skin, lambda d: self._ears(d, dy))
+        self._part(canvas, c.skin, lambda d: self._head(d, dy), detail=lambda cv: self._face(cv, pose, dy))
+        self._hair(canvas, dy)
         self._sparkles(canvas, pose.sparkles)
+        if not scaled:
+            return canvas
         return canvas.resize((self.grid * self.scale, self.grid * self.scale), Image.Resampling.NEAREST)
 
     def sheet(self, poses: list[Pose]) -> Image.Image:
@@ -117,32 +166,39 @@ class MascotRenderer:
             sheet.paste(frame, (index * size, 0))
         return sheet
 
-    # ------------------------------------------------------------------ #
-    # Part pipeline: layer -> cel shading -> outline -> composite
-    # ------------------------------------------------------------------ #
-    @staticmethod
-    def _mask_draw(mask) -> "_SolidDraw":
-        return _SolidDraw(mask)
+    def portrait(self, pose: Pose | None = None, scale: int = 6) -> Image.Image:
+        """Square trainer card: the character flexing on a coloured pixel backdrop."""
+        pose = pose or _flex(1.15, lift=1)
+        figure = self.frame(pose, scaled=False)
+        card = Image.new("RGBA", figure.size, self.character.backdrop + (255,))
+        draw = ImageDraw.Draw(card)
+        shade = tuple(max(0, channel - 28) for channel in self.character.backdrop)
+        for x in range(-self.grid, self.grid, 8):  # diagonal pixel stripes
+            draw.line([(x, self.grid), (x + self.grid, 0)], fill=shade, width=2)
+        draw.rectangle([0, 55, self.grid, self.grid], fill=shade)  # floor
+        card.alpha_composite(figure)
+        return card.resize((self.grid * scale, self.grid * scale), Image.Resampling.NEAREST)
 
-    def _part(self, canvas, colour: str, draw_shape, detail=None, clip=None):
+    # ------------------------------------------------------------------ #
+    # Part pipeline: mask -> fill -> cel shading -> outline
+    # ------------------------------------------------------------------ #
+    def _part(self, canvas, tone: Tone, draw_shape, detail=None, clip=None):
         mask = Image.new("L", canvas.size, 0)
-        draw_shape(self._mask_draw(mask))
+        draw_shape(_SolidDraw(mask))
         if clip is not None:
             clip_mask = Image.new("L", canvas.size, 0)
-            clip(self._mask_draw(clip_mask))
+            clip(_SolidDraw(clip_mask))
             mask = ImageChops.multiply(mask, clip_mask)
-        base, shade, light = PALETTE[colour]
-        fill = lambda colour_, mask_: canvas.paste(  # noqa: E731
-            Image.new("RGBA", canvas.size, colour_[:3] + (255,)), (0, 0), mask_)
-        outline = mask.filter(ImageFilter.MaxFilter(3))
-        fill(OUTLINE, outline)
+        base, shade, light = tone
+
+        def fill(colour, area):
+            canvas.paste(Image.new("RGBA", canvas.size, colour[:3] + (255,)), (0, 0), area)
+
+        fill(OUTLINE, mask.filter(ImageFilter.MaxFilter(3)))
         fill(base, mask)
-        # Shade: pixels whose neighbour 2px down-right is outside the shape.
         shade_mask = ImageChops.subtract(mask, ImageChops.offset(mask, -2, -2))
         fill(shade, shade_mask)
-        # Highlight: 1px rim top-left.
-        light_mask = ImageChops.subtract(mask, ImageChops.offset(mask, 1, 1))
-        light_mask = ImageChops.subtract(light_mask, shade_mask)
+        light_mask = ImageChops.subtract(ImageChops.subtract(mask, ImageChops.offset(mask, 1, 1)), shade_mask)
         fill(light, light_mask)
         if detail is not None:
             detail(canvas)
@@ -150,7 +206,8 @@ class MascotRenderer:
     # ------------------------------------------------------------------ #
     # Body parts
     # ------------------------------------------------------------------ #
-    def _ground(self, canvas):
+    @staticmethod
+    def _ground(canvas):
         layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
         ImageDraw.Draw(layer).ellipse([17, 58, 47, 63], fill=GROUND)
         canvas.alpha_composite(layer)
@@ -168,8 +225,8 @@ class MascotRenderer:
     @staticmethod
     def _shoe_stripes(canvas):
         d = ImageDraw.Draw(canvas)
-        d.line([24, 58, 29, 58], fill=PALETTE["top"][0])
-        d.line([35, 58, 40, 58], fill=PALETTE["top"][0])
+        d.line([24, 58, 29, 58], fill=RED)
+        d.line([35, 58, 40, 58], fill=RED)
 
     @staticmethod
     def _shorts_seam(canvas):
@@ -180,93 +237,143 @@ class MascotRenderer:
         # V-taper: wide shoulders, narrow waist.
         d.polygon([(20, 31 + dy), (44, 31 + dy), (40, 46), (24, 46)])
 
-    @staticmethod
-    def _top_detail(canvas, dy):
+    def _top_detail(self, canvas, dy):
+        c = self.character
         d = ImageDraw.Draw(canvas)
-        d.line([28, 31 + dy, 36, 31 + dy], fill=WHITE)          # collar trim
-        d.line([27, 37 + dy, 31, 38 + dy], fill=PALETTE["top"][1])  # pec lines
-        d.line([33, 38 + dy, 37, 37 + dy], fill=PALETTE["top"][1])
-        d.rectangle([30, 41 + dy, 34, 43 + dy], fill=PALETTE["top"][2])  # chest badge
-        d.point((32, 42 + dy), fill=WHITE)
+        d.ellipse([28, 28 + dy, 36, 34 + dy], fill=c.skin[0])        # scoop neckline (tank top)
+        d.line([29, 34 + dy, 35, 34 + dy], fill=OUTLINE)
+        d.line([27, 38 + dy, 31, 39 + dy], fill=c.top[1])           # pec lines
+        d.line([33, 39 + dy, 37, 38 + dy], fill=c.top[1])
+        for offset, colour in enumerate(c.stripes):                 # side stripes
+            x = 22 + offset
+            d.line([x, 33 + dy, x + 3, 45], fill=colour)
+            d.line([42 - offset, 33 + dy, 39 - offset, 45], fill=colour)
 
     @staticmethod
     def _ears(d, dy):
-        d.ellipse([17, 15 + dy, 22, 22 + dy])
-        d.ellipse([42, 15 + dy, 47, 22 + dy])
+        d.ellipse([17, 14 + dy, 22, 21 + dy])
+        d.ellipse([42, 14 + dy, 47, 21 + dy])
 
     @staticmethod
-    def _hair(d, dy):
-        # Buzz cut: a thin cap on top of the skull with a high, slightly rounded hairline.
-        d.rectangle([18, 4 + dy, 46, 9 + dy])
-        d.ellipse([22, 6 + dy, 42, 12 + dy])
-        d.rectangle([19, 9 + dy, 22, 14 + dy])  # temples / short sideburns
-        d.rectangle([42, 9 + dy, 45, 14 + dy])
-
-    @staticmethod
-    def _buzz(canvas, dy):
-        d = ImageDraw.Draw(canvas)
-        for y in range(7 + dy, 11 + dy):  # stubble speckle
-            for x in range(22 + (y % 3), 43, 3):
-                d.point((x, y), fill=PALETTE["hair"][1])
+    def _head(d, dy):
+        d.ellipse([20, 5 + dy, 44, 27 + dy])
+        d.rounded_rectangle([23, 17 + dy, 41, 30 + dy], radius=5)  # square strongman jaw
 
     def _face(self, canvas, pose: Pose, dy):
+        c = self.character
         d = ImageDraw.Draw(canvas)
+        # Left eye: a cocky squint. Right eye: open (or both shut on a blink).
+        d.line([25, 18 + dy, 29, 17 + dy], fill=EYE)
+        d.line([25, 15 + dy, 29, 16 + dy], fill=EYE)                  # brow pressed down
         if pose.face == "blink":
-            d.line([26, 19 + dy, 28, 19 + dy], fill=EYE)
-            d.line([36, 19 + dy, 38, 19 + dy], fill=EYE)
+            d.line([35, 18 + dy, 38, 18 + dy], fill=EYE)
         else:
-            for x in (26, 36):
-                d.rectangle([x, 17 + dy, x + 2, 20 + dy], fill=EYE)
-                d.point((x, 17 + dy), fill=WHITE)
-        if pose.brows == "power":
-            d.line([25, 14 + dy, 29, 15 + dy], fill=EYE, width=1)
-            d.line([35, 15 + dy, 39, 14 + dy], fill=EYE, width=1)
-        else:
-            d.line([25, 15 + dy, 29, 15 + dy], fill=EYE)
-            d.line([35, 15 + dy, 39, 15 + dy], fill=EYE)
-        d.point((24, 22 + dy), fill=BLUSH)
-        d.point((25, 22 + dy), fill=BLUSH)
-        d.point((39, 22 + dy), fill=BLUSH)
-        d.point((40, 22 + dy), fill=BLUSH)
+            d.rectangle([35, 16 + dy, 37, 19 + dy], fill=EYE)
+            d.point((35, 16 + dy), fill=WHITE)
+        d.line([34, 14 + dy, 39, 13 + dy], fill=EYE)                  # raised brow
+        d.point((32, 21 + dy), fill=c.skin[1])                        # nose
+        d.line([31, 22 + dy, 33, 22 + dy], fill=c.skin[1])
+        for x in (24, 25, 39, 40):
+            d.point((x, 22 + dy), fill=c.blush)
         if pose.face == "smile":
-            d.rectangle([29, 23 + dy, 35, 25 + dy], fill=MOUTH)
-            d.line([30, 23 + dy, 34, 23 + dy], fill=WHITE)
-        else:  # confident grin
-            d.line([29, 24 + dy, 35, 24 + dy], fill=MOUTH)
-            d.line([30, 23 + dy, 34, 23 + dy], fill=WHITE)
-            d.point((36, 23 + dy), fill=MOUTH)
+            d.rectangle([28, 25 + dy, 36, 27 + dy], fill=MOUTH)
+            d.line([29, 25 + dy, 35, 25 + dy], fill=WHITE)
+        else:  # lopsided grin toward the squinting side
+            d.line([27, 25 + dy, 36, 26 + dy], fill=MOUTH)
+            d.line([28, 24 + dy, 33, 24 + dy], fill=WHITE)
+            d.point((26, 24 + dy), fill=MOUTH)
+        d.line([30, 29 + dy, 34, 29 + dy], fill=c.skin[1])            # chin dimple
 
-    def _arms_behind(self, pose: Pose) -> list[Arm]:
-        return [arm for arm in (pose.left, pose.right) if arm.hand[1] > 34]
+    # Hair ------------------------------------------------------------------- #
+    def _hair(self, canvas, dy):
+        c = self.character
+        if c.hairstyle == "quiff":
+            # Faded sides close to the skull, volume on top swept up and forward.
+            self._part(canvas, c.hair, lambda d: self._fade(d, dy),
+                       clip=lambda d: d.ellipse([20, 5 + dy, 44, 27 + dy]))
+            self._part(canvas, c.hair, lambda d: self._quiff(d, dy), detail=lambda cv: self._quiff_lines(cv, dy))
+        elif c.hairstyle == "swept":
+            self._part(canvas, c.hair, lambda d: self._swept(d, dy), detail=lambda cv: self._swept_lines(cv, dy))
+        else:
+            self._part(canvas, c.hair, lambda d: self._buzz(d, dy), detail=lambda cv: self._stubble(cv, dy),
+                       clip=lambda d: d.ellipse([20, 5 + dy, 44, 27 + dy]))
+        if c.headband:
+            band = (c.headband, tuple(max(0, v - 50) for v in c.headband), tuple(min(255, v + 40) for v in c.headband))
+            self._part(canvas, band, lambda d: d.rectangle([19, 10 + dy, 45, 12 + dy]),
+                       detail=lambda cv: ImageDraw.Draw(cv).rectangle([30, 10 + dy, 33, 12 + dy], fill=WHITE))
 
-    def _arms_front(self, pose: Pose) -> list[Arm]:
-        return [arm for arm in (pose.left, pose.right) if arm.hand[1] <= 34]
+    @staticmethod
+    def _fade(d, dy):
+        d.rectangle([18, 5 + dy, 46, 11 + dy])
+        d.rectangle([19, 11 + dy, 22, 15 + dy])
+        d.rectangle([42, 11 + dy, 45, 15 + dy])
 
+    @staticmethod
+    def _quiff(d, dy):
+        d.ellipse([21, 1 + dy, 43, 11 + dy])
+        d.polygon([(26, 4 + dy), (38, -1 + dy), (46, 2 + dy), (42, 8 + dy), (30, 8 + dy)])  # front flick
+
+    def _quiff_lines(self, canvas, dy):
+        d = ImageDraw.Draw(canvas)
+        light = self.character.hair[2]
+        d.line([27, 4 + dy, 37, 1 + dy], fill=light)
+        d.line([30, 6 + dy, 40, 3 + dy], fill=light)
+
+    @staticmethod
+    def _swept(d, dy):
+        d.ellipse([18, 1 + dy, 46, 14 + dy])
+        # Messy fringe falling over the forehead.
+        d.polygon([(20, 8 + dy), (26, 15 + dy), (28, 9 + dy), (32, 14 + dy), (34, 9 + dy), (40, 13 + dy), (45, 8 + dy)])
+        d.rectangle([18, 9 + dy, 21, 16 + dy])
+        d.rectangle([43, 9 + dy, 46, 16 + dy])
+
+    def _swept_lines(self, canvas, dy):
+        d = ImageDraw.Draw(canvas)
+        light = self.character.hair[2]
+        d.line([23, 4 + dy, 30, 9 + dy], fill=light)
+        d.line([31, 3 + dy, 37, 8 + dy], fill=light)
+
+    @staticmethod
+    def _buzz(d, dy):
+        d.rectangle([18, 4 + dy, 46, 9 + dy])
+        d.ellipse([22, 6 + dy, 42, 12 + dy])
+        d.rectangle([19, 9 + dy, 22, 13 + dy])
+        d.rectangle([42, 9 + dy, 45, 13 + dy])
+
+    def _stubble(self, canvas, dy):
+        d = ImageDraw.Draw(canvas)
+        for y in range(6 + dy, 10 + dy):
+            for x in range(22 + (y % 3), 43, 3):
+                d.point((x, y), fill=self.character.hair[1])
+
+    # Arms ------------------------------------------------------------------- #
     def _arm(self, canvas, arm: Arm, dy: int):
         shift = lambda p: (p[0], p[1] + dy)  # noqa: E731
         shoulder, elbow, hand = shift(arm.shoulder), shift(arm.elbow), shift(arm.hand)
+        forearm = self.character.forearm * arm.pump
+        fore_mid = (elbow[0] + (hand[0] - elbow[0]) * 0.55, elbow[1] + (hand[1] - elbow[1]) * 0.55)
 
         def shape(d):
-            d.ellipse(self._circle(shoulder, 5))                       # deltoid
-            d.line([shoulder, elbow], width=7)                        # upper arm
-            d.ellipse(self._circle(elbow, 3))
-            d.line([elbow, hand], width=6)                            # forearm
-            d.ellipse(self._circle(self._biceps(shoulder, elbow, arm), 4.2 * arm.bulge))
+            d.ellipse(self._circle(shoulder, 4.5))                     # deltoid
+            d.line([shoulder, elbow], width=5)                         # skinny upper arm
+            d.ellipse(self._circle(self._biceps(shoulder, elbow, arm), 2.6 * arm.pump))
+            d.ellipse(self._circle(elbow, 2.5))
+            d.line([elbow, hand], width=5)
+            d.ellipse(self._circle(fore_mid, 5.2 * forearm))           # huge forearm
+            d.ellipse(self._circle(hand, 3.6))
             if arm.open_hand:
-                d.ellipse(self._circle(hand, 4))
-                d.rectangle([hand[0] - 3, hand[1] - 6, hand[0] + 3, hand[1] - 2])  # fingers
-            else:
-                d.ellipse(self._circle(hand, 4))                      # fist
+                d.rectangle([hand[0] - 3, hand[1] - 6, hand[0] + 3, hand[1] - 2])
 
-        def detail(c):
-            d = ImageDraw.Draw(c)
-            if arm.open_hand:  # finger gaps
+        def detail(cv):
+            d = ImageDraw.Draw(cv)
+            shade = self.character.skin[1]
+            if arm.open_hand:
                 for x in (hand[0] - 1, hand[0] + 1):
-                    d.line([x, hand[1] - 6, x, hand[1] - 3], fill=PALETTE["skin"][1])
-            else:  # knuckle line
-                d.line([hand[0] - 2, hand[1], hand[0] + 2, hand[1]], fill=PALETTE["skin"][1])
+                    d.line([x, hand[1] - 6, x, hand[1] - 3], fill=shade)
+            else:
+                d.line([hand[0] - 2, hand[1], hand[0] + 2, hand[1]], fill=shade)
 
-        self._part(canvas, "skin", shape, detail=detail)
+        self._part(canvas, self.character.skin, shape, detail=detail)
 
     @staticmethod
     def _biceps(shoulder: Point, elbow: Point, arm: Arm) -> Point:
@@ -275,9 +382,7 @@ class MascotRenderer:
         px, py = -vy / length, vx / length
         if arm.bulge_side < 0 and py > 0 or arm.bulge_side > 0 and px * (shoulder[0] - 32) < 0:
             px, py = -px, -py
-        cx, cy = shoulder[0] + vx * 0.5, shoulder[1] + vy * 0.5
-        offset = 2.2 * arm.bulge
-        return cx + px * offset, cy + py * offset
+        return shoulder[0] + vx * 0.5 + px * 1.5, shoulder[1] + vy * 0.5 + py * 1.5
 
     @staticmethod
     def _circle(center: Point, radius: float):
@@ -297,23 +402,23 @@ class MascotRenderer:
 # ---------------------------------------------------------------------- #
 # Animations (lists of poses; repeated poses = holds, CSS plays them evenly)
 # ---------------------------------------------------------------------- #
-def _flex(bulge: float, lift: float = 0, sparkles=()) -> Pose:
+def _flex(pump: float, lift: float = 0, sparkles=()) -> Pose:
     return Pose(
-        left=Arm((21, 33), (9, 33 - lift), (8, 20 - lift), bulge),
-        right=Arm((43, 33), (55, 33 - lift), (56, 20 - lift), bulge),
-        body_dy=-1 if bulge > 1.3 else 0, face="grin", brows="power", sparkles=tuple(sparkles))
+        left=Arm((21, 33), (9, 33 - lift), (8, 19 - lift), pump),
+        right=Arm((43, 33), (55, 33 - lift), (56, 19 - lift), pump),
+        body_dy=-1 if pump > 1.15 else 0, face="grin", sparkles=tuple(sparkles))
 
 
 def flex_animation() -> list[Pose]:
-    rest = _flex(1.0)
-    pump = _flex(1.25, lift=1)
-    peak = _flex(1.55, lift=2, sparkles=((3, 9), (61, 8)))
-    peak2 = _flex(1.55, lift=2, sparkles=((5, 14), (59, 13), (32, 1)))
+    rest = _flex(0.9)
+    pump = _flex(1.05, lift=1)
+    peak = _flex(1.25, lift=2, sparkles=((3, 7), (61, 6)))
+    peak2 = _flex(1.25, lift=2, sparkles=((5, 12), (59, 11), (32, 0)))
     return [rest, rest, pump, peak, peak2, peak, peak2, pump]
 
 
-IDLE_LEFT = Arm((21, 34), (17, 41), (19, 47), 1.0, bulge_side=1)
-IDLE_RIGHT = Arm((43, 34), (47, 41), (45, 47), 1.0, bulge_side=1)
+IDLE_LEFT = Arm((21, 34), (15, 40), (13, 49), 0.85, bulge_side=1)
+IDLE_RIGHT = Arm((43, 34), (49, 40), (51, 49), 0.85, bulge_side=1)
 
 
 def idle_animation() -> list[Pose]:
@@ -325,7 +430,7 @@ def idle_animation() -> list[Pose]:
 
 def wave_animation() -> list[Pose]:
     def wave(hand_x: float, dy: int = 0) -> Pose:
-        right = Arm((43, 33), (51, 26), (hand_x, 15), 1.1, open_hand=True)
+        right = Arm((43, 33), (51, 27), (hand_x, 15), 0.95, open_hand=True)
         return Pose(IDLE_LEFT, right, body_dy=dy, face="smile")
 
     return [wave(55), wave(52, 1), wave(48), wave(52, 1)] * 2
