@@ -1,0 +1,17 @@
+{% extends "layouts/public.html" %}
+{% load static pixel_tags %}
+{% block content %}
+<section class="mx-auto grid max-w-5xl items-center gap-10 px-4 py-12 md:grid-cols-2 md:py-20">
+  <div class="hidden md:block">
+    <p class="pixel-badge pixel-badge-gold mb-6">{% block auth_badge %}Player 1{% endblock %}</p>
+    <h1 class="mb-6 text-2xl text-paper">{% block auth_heading %}{% endblock %}</h1>
+    <p class="mb-8 text-2xl text-ink-300">{% block auth_copy %}{% endblock %}</p>
+    <img src="{% static 'pixel/img/gym.png' %}" alt="Pixel art gym floor" class="pixel-box w-full">
+  </div>
+  <div class="pixel-box pixel-box-red p-6 sm:p-8">
+    <h2 class="mb-2 text-base text-paper">{% block card_title %}{% endblock %}</h2>
+    <p class="mb-6 text-ink-300">{% block card_subtitle %}{% endblock %}</p>
+    {% block card %}{% endblock %}
+  </div>
+</section>
+{% endblock %}

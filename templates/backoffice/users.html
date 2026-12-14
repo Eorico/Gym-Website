@@ -1,0 +1,8 @@
+{% extends "layouts/app.html" %}
+{% block content %}
+{% include "partials/page_header.html" with title="User Accounts" kicker="Admin" subtitle="Search, review and manage every account." %}
+{% include "backoffice/_filters.html" %}
+<p class="mb-3 text-lg text-ink-300">{{ page_obj.paginator.count }} account{{ page_obj.paginator.count|pluralize }}</p>
+{% include "backoffice/_user_table.html" with users=page_obj.object_list %}
+{% include "backoffice/_pagination.html" %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% load pixel_tags %}
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="mt-6 flex items-center justify-between gap-3" aria-label="Pagination">
+  {% if page_obj.has_previous %}<a class="pixel-btn pixel-btn-ghost pixel-btn-sm" href="?{{ querystring }}{% if querystring %}&amp;{% endif %}page={{ page_obj.previous_page_number }}">{% icon 'chevron-left' 'size-4' %} Prev</a>{% else %}<span></span>{% endif %}
+  <span class="font-pixel text-[9px] text-ink-300">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a class="pixel-btn pixel-btn-ghost pixel-btn-sm" href="?{{ querystring }}{% if querystring %}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next {% icon 'chevron-right' 'size-4' %}</a>{% endif %}
+</nav>
+{% endif %}

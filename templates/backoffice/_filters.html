@@ -1,0 +1,8 @@
+{% load pixel_tags %}
+<form method="get" class="pixel-box reveal mb-6 grid items-end gap-x-4 p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto]">
+  {% field filter_form.q %}{% field filter_form.role %}{% field filter_form.plan %}{% field filter_form.status %}
+  <div class="mb-4 flex gap-2">
+    <button type="submit" class="pixel-btn pixel-btn-sm">{% icon 'eye' 'size-4' %} Filter</button>
+    <a href="{{ request.path }}" class="pixel-btn pixel-btn-ghost pixel-btn-sm">Clear</a>
+  </div>
+</form>

@@ -1,0 +1,36 @@
+{% extends "layouts/app.html" %}
+{% load pixel_tags %}
+{% block content %}
+{% url 'training:create' as create_url %}
+{% include "partials/page_header.html" with title="Training Plans" kicker="Your programs" subtitle="Build a weekly split and follow it." action_url=create_url action_label="New plan" %}
+{% if plans %}
+<div class="grid gap-6 md:grid-cols-2">
+  {% for plan in plans %}
+  <article class="pixel-box flex flex-col p-6">
+    <div class="mb-4 flex items-start justify-between gap-3">
+      <div>
+        <h2 class="mb-2 text-xs"><a href="{{ plan.get_absolute_url }}" class="hover:text-blood">{{ plan.name }}</a></h2>
+        <div class="flex flex-wrap gap-2">
+          <span class="pixel-badge pixel-badge-red">{{ plan.get_goal_display }}</span>
+          <span class="pixel-badge">{{ plan.get_level_display }}</span>
+          <span class="pixel-badge">{{ plan.weeks }} week{{ plan.weeks|pluralize }}</span>
+        </div>
+      </div>
+      <span class="text-sky-ink">{% icon 'calendar-weeks' 'size-8' %}</span>
+    </div>
+    <div class="mb-6 grid grid-cols-7 gap-1" aria-label="Training days">
+      {% week_strip plan.days.all %}
+    </div>
+    <div class="mt-auto flex flex-wrap gap-2">
+      <a href="{{ plan.get_absolute_url }}" class="pixel-btn pixel-btn-sm">Open</a>
+      <a href="{% url 'training:update' pk=plan.pk %}" class="pixel-btn pixel-btn-ghost pixel-btn-sm">{% icon 'pencil' 'size-4' %} Edit</a>
+      {% url 'training:delete' pk=plan.pk as delete_url %}
+      {% include "components/delete_button.html" with url=delete_url css="pixel-btn pixel-btn-ghost pixel-btn-sm" text="Delete" confirm="Delete this training plan and all its sessions?" %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+{% include "components/empty_state.html" with icon="calendar-weeks" title="No training plans yet" text="Create a plan, then assign a focus to each day of the week." action_url=create_url action_label="Create first plan" %}
+{% endif %}
+{% endblock %}

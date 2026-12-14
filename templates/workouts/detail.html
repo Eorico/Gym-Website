@@ -1,0 +1,60 @@
+{% extends "layouts/app.html" %}
+{% load static pixel_tags %}
+{% block content %}
+<a href="{% url 'workouts:list' %}" class="mb-6 inline-flex items-center gap-2 font-pixel text-[9px] text-ink-300 hover:text-blood">{% icon 'arrow-left' 'size-4' %} All workouts</a>
+{% with progress=workout.progress %}
+<div class="mb-8 flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <h1 class="mb-2 text-lg sm:text-xl">{{ workout.name }}</h1>
+    <p class="text-2xl text-ink-300">{% if workout.scheduled_for %}{{ workout.scheduled_for|date:"l, F j" }}{% else %}Unscheduled{% endif %} · {{ progress.0 }}/{{ progress.1 }} done</p>
+  </div>
+  <a href="{% url 'workouts:update' pk=workout.pk %}" class="pixel-btn pixel-btn-ghost">{% icon 'pencil' 'size-4' %} Edit</a>
+</div>
+<progress class="pixel-progress mb-8" value="{{ progress.0 }}" max="{{ progress.1|default:1 }}" aria-label="Workout progress">{{ progress.0 }}</progress>
+{% endwith %}
+{% if workout.notes %}<p class="pixel-box mb-8 p-4 text-xl whitespace-pre-line text-ink-300">{{ workout.notes }}</p>{% endif %}
+
+<div class="grid gap-8 lg:grid-cols-[1fr_22rem]">
+  <section aria-labelledby="items-heading">
+    <h2 id="items-heading" class="mb-4 text-xs">Exercises</h2>
+    {% if workout.items.all %}
+    <ul class="space-y-3">
+      {% for item in workout.items.all %}
+      <li class="pixel-box {% if item.done %}pixel-box-lime{% endif %} flex items-center gap-4 p-3">
+        <form method="post" action="{% url 'workouts:item_toggle' pk=item.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="flex size-10 items-center justify-center {% if item.done %}bg-lime text-night{% else %}bg-ink-950 text-ink-500 hover:text-lime-ink{% endif %}" aria-pressed="{{ item.done|yesno:'true,false' }}" aria-label="Mark {{ item.name }} {% if item.done %}not done{% else %}done{% endif %}">{% icon 'check' 'size-5' %}</button>
+        </form>
+        {% if item.exercise %}<img src="{% static item.exercise.media %}" alt="" class="hidden size-12 bg-white object-cover sm:block" loading="lazy">{% endif %}
+        <div class="min-w-0 flex-1">
+          <p class="font-pixel text-[10px] {% if item.done %}text-ink-300 line-through{% endif %}">{% if item.exercise %}<a href="{{ item.exercise.get_absolute_url }}" class="hover:text-blood">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}</p>
+          <p class="mt-1 text-lg text-ink-300">{{ item.sets }} × {{ item.reps }}{% if item.weight_kg %} @ {{ item.weight_kg|floatformat:"-1" }} kg{% endif %} · rest {{ item.rest_seconds }}s</p>
+        </div>
+        {% url 'workouts:item_delete' pk=item.pk as delete_url %}
+        {% include "components/delete_button.html" with url=delete_url label="Remove exercise" confirm="Remove this exercise?" %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    {% url 'lessons:index' as lessons_url %}
+    {% include "components/empty_state.html" with icon="human-arms-up" title="Empty workout" text="Add an exercise with the form, or browse the free lessons and send them here." action_url=lessons_url action_label="Browse lessons" %}
+    {% endif %}
+  </section>
+
+  <section class="pixel-box pixel-box-lime self-start p-6" aria-labelledby="add-heading">
+    <h2 id="add-heading" class="mb-4 text-xs">Add exercise</h2>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "components/form_errors.html" with form=item_form %}
+      {% field item_form.name %}
+      <div class="grid grid-cols-2 gap-x-3">
+        {% field item_form.sets %}
+        {% field item_form.reps %}
+        {% field item_form.weight_kg %}
+        {% field item_form.rest_seconds %}
+      </div>
+      <button type="submit" class="pixel-btn pixel-btn-lime w-full">{% icon 'plus' 'size-4' %} Add exercise</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

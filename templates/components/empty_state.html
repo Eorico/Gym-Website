@@ -1,0 +1,7 @@
+{% load pixel_tags %}
+<div class="pixel-box flex flex-col items-center gap-4 px-6 py-12 text-center">
+  <span class="bob text-gold-ink">{% icon icon|default:'gamepad' 'size-12' %}</span>
+  <h2 class="text-sm">{{ title }}</h2>
+  <p class="max-w-md text-xl text-ink-300">{{ text }}</p>
+  {% if action_url %}<a href="{{ action_url }}" class="pixel-btn mt-2">{% icon 'plus' 'size-4' %} {{ action_label }}</a>{% endif %}
+</div>

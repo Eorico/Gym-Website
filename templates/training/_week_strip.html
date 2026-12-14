@@ -1,0 +1,6 @@
+{% for label, day in cells %}
+<div class="flex flex-col items-center gap-1" title="{% if day %}{{ day.focus }}{% else %}Rest{% endif %}">
+  <span class="block h-6 w-full {% if day %}bg-sky{% else %}bg-ink-800{% endif %}"></span>
+  <span class="font-pixel text-[7px] {% if day %}text-paper{% else %}text-ink-500{% endif %}">{{ label }}</span>
+</div>
+{% endfor %}

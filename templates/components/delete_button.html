@@ -1,0 +1,6 @@
+{% load pixel_tags %}
+<form method="post" action="{{ url }}" data-confirm="{{ confirm|default:'Delete this? This cannot be undone.' }}" class="inline">
+  {% csrf_token %}
+  {% if next %}<input type="hidden" name="date" value="{{ next }}">{% endif %}
+  <button type="submit" class="{{ css|default:'icon-btn' }}" aria-label="{{ label|default:'Delete' }}" title="{{ label|default:'Delete' }}">{% icon 'trash' 'size-4' %}{% if text %} {{ text }}{% endif %}</button>
+</form>

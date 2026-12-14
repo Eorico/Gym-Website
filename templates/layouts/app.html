@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load pixel_tags %}
+{% block body_class %}min-h-full lg:pl-72{% endblock %}
+{% block body %}
+{% include "partials/sidebar.html" %}
+<div id="sidebar-overlay" class="fixed inset-0 z-30 hidden bg-night/60 lg:hidden"></div>
+
+<header class="sticky top-0 z-20 flex items-center gap-3 bg-ink-950/95 px-4 py-3 backdrop-blur lg:hidden">
+  <button type="button" class="icon-btn" data-sidebar-toggle aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">{% icon 'menu' 'size-5' %}</button>
+  <span class="font-pixel text-xs">GYM<span class="text-blood">PREDATOR</span></span>
+</header>
+
+<main id="main" class="page-enter mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}

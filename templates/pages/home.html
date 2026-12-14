@@ -1,0 +1,177 @@
+{% extends "layouts/public.html" %}
+{% load static pixel_tags %}
+{% block content %}
+{# HERO: the athlete photo is the section background; the mascot flexes on the right. #}
+<section id="home" class="hero">
+  <div class="mx-auto grid min-h-[calc(100svh-4.5rem)] max-w-7xl items-center gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1.25fr_1fr] lg:py-28">
+    <div>
+      <p class="hero-in pixel-badge pixel-badge-red mb-8 text-[9px] sm:text-[10px]">{% icon 'fire' 'size-4' %} Season 2 · Pixel edition</p>
+      <h1 class="hero-in mb-8 text-[2rem] leading-[1.35] text-balance break-words text-white [--delay:80ms] sm:text-5xl lg:text-6xl">
+        START YOUR JOURNEY <span class="text-blood">TODAY</span><span class="blink text-gold">_</span>
+      </h1>
+      <p class="hero-in mb-10 max-w-2xl text-2xl leading-relaxed text-white/85 [--delay:160ms] sm:text-3xl">Come and join us and start getting closer to your dream physique. Free lessons, your own training plans, workout lists and a food grams planner.</p>
+      <div class="hero-in flex flex-wrap gap-4 [--delay:240ms]">
+        {% if user.is_authenticated %}
+          <a href="{% url home_url_name %}" class="pixel-btn px-6 py-4 text-xs">{% icon 'gamepad' 'size-5' %} Continue</a>
+        {% else %}
+          <a href="{% url 'accounts:signup' %}" class="pixel-btn px-6 py-4 text-xs">{% icon 'human-arms-up' 'size-5' %} Start free</a>
+          <a href="{% url 'accounts:login' %}" class="pixel-btn pixel-btn-gold px-6 py-4 text-xs">{% icon 'login' 'size-5' %} Log in</a>
+        {% endif %}
+      </div>
+      <dl class="hero-in mt-14 grid max-w-xl grid-cols-3 gap-4 [--delay:320ms]">
+        <div><dt class="sr-only">Free lessons</dt><dd class="font-pixel text-2xl text-gold sm:text-3xl">36</dd><dd class="mt-2 text-xl text-white/75">free lessons</dd></div>
+        <div><dt class="sr-only">Muscle groups</dt><dd class="font-pixel text-2xl text-gold sm:text-3xl">6</dd><dd class="mt-2 text-xl text-white/75">muscle groups</dd></div>
+        <div><dt class="sr-only">Pro trainers</dt><dd class="font-pixel text-2xl text-gold sm:text-3xl">3</dd><dd class="mt-2 text-xl text-white/75">pro trainers</dd></div>
+      </dl>
+    </div>
+
+    <div class="hero-in flex flex-col items-center [--delay:200ms] lg:items-end">
+      <div class="flex flex-col items-center">
+        <p class="speech mb-5 text-[9px] sm:text-[10px]">Let's get pumped!</p>
+        <div class="mascot mascot-flex [--mascot-size:14rem] sm:[--mascot-size:18rem] lg:[--mascot-size:22rem]" role="img" aria-label="Ico, the GYM PREDATOR mascot, flexing his huge forearms"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ABOUT #}
+<section id="about" class="py-24 sm:py-32">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="reveal">
+      <p class="section-kicker">About us</p>
+      <h2 class="section-title max-w-4xl">Why come to GYM PREDATOR?</h2>
+      <p class="section-lead">We empower people to reach their fitness goals in a supportive, motivating place. Whether you're just starting or you're a seasoned athlete, our facilities and trainers guide you every step of the way.</p>
+    </div>
+    <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      {% for feature in features %}
+      <article class="pixel-box pixel-box-hover reveal p-8">
+        <span class="mb-6 inline-flex size-16 items-center justify-center bg-blood text-white">{% icon feature.icon 'size-9' %}</span>
+        <h3 class="mb-4 text-sm leading-relaxed">{{ feature.title }}</h3>
+        <p class="text-xl leading-relaxed text-ink-300">{{ feature.text }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# LESSONS #}
+<section id="lessons" class="bg-ink-850 py-24 sm:py-32">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="reveal mb-14 flex flex-wrap items-end justify-between gap-6">
+      <div class="max-w-3xl">
+        <p class="section-kicker">Free lessons</p>
+        <h2 class="section-title mb-0">Pick a muscle group</h2>
+      </div>
+      <a href="{% if user.is_authenticated %}{% url 'lessons:index' %}{% else %}{% url 'accounts:signup' %}{% endif %}" class="pixel-btn pixel-btn-gold px-6 py-4 text-xs">{% icon 'book-open' 'size-5' %} Open lessons</a>
+    </div>
+    <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      {% for category in categories %}
+      <a href="{% if user.is_authenticated %}{{ category.get_absolute_url }}{% else %}{% url 'accounts:signup' %}{% endif %}" class="pixel-box pixel-box-hover reveal group block overflow-hidden">
+        <span class="block overflow-hidden">
+          <img src="{% static category.cover %}" alt="" class="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy">
+        </span>
+        <span class="flex items-center gap-4 p-6">
+          <img src="{% static category.badge %}" alt="" class="size-14" loading="lazy">
+          <span>
+            <span class="block font-pixel text-sm group-hover:text-blood">{{ category.name }}</span>
+            <span class="mt-1 block text-xl text-ink-300">{{ category.exercises.all|length }} exercises</span>
+          </span>
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# PRICING #}
+<section id="pricing" class="py-24 sm:py-32">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="reveal">
+      <p class="section-kicker">Pricing</p>
+      <h2 class="section-title">Choose your plan</h2>
+      <p class="section-lead">Start free and upgrade whenever you're ready. Plans are a demo, so no payment is ever taken.</p>
+    </div>
+    <div class="grid gap-8 md:grid-cols-2 xl:grid-cols-4">
+      {% for plan in plans %}
+      <article class="pixel-box pixel-box-hover reveal {% if plan.highlight %}pixel-box-gold{% endif %} relative flex flex-col p-8">
+        {% if plan.highlight %}<p class="pixel-badge pixel-badge-gold absolute -top-4 right-6">{% icon 'star' 'size-3' %} Popular</p>{% endif %}
+        <span class="mb-6 {% if plan.highlight %}text-gold-ink{% else %}text-blood{% endif %}">{% icon plan.icon 'size-10' %}</span>
+        <h3 class="mb-4 text-sm">{{ plan.name }}</h3>
+        <p class="font-pixel text-2xl">{% if plan.is_free %}FREE{% else %}&#8369;{{ plan.price_php|thousands }}{% endif %}</p>
+        <p class="mb-6 text-xl text-ink-300">{{ plan.period }}</p>
+        <ul class="mb-8 flex-1 space-y-2 text-xl">
+          {% for perk in plan.perks %}<li class="flex gap-3"><span class="mt-1 text-lime-ink">{% icon 'check' 'size-5' %}</span>{{ perk }}</li>{% endfor %}
+        </ul>
+        <a href="{% if user.is_authenticated %}{% url 'accounts:subscription' %}{% else %}{% url 'accounts:signup' %}{% endif %}" class="pixel-btn {% if plan.highlight %}pixel-btn-gold{% else %}pixel-btn-ghost{% endif %} py-4">Get started</a>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# TRAINERS #}
+<section id="trainers" class="bg-ink-850 py-24 sm:py-32">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="reveal">
+      <p class="section-kicker">Personal trainers</p>
+      <h2 class="section-title">Meet the crew</h2>
+      <p class="section-lead">Expert guidance, unwavering support and personalized workout plans that push you beyond your limits.</p>
+    </div>
+    <div class="grid gap-8 md:grid-cols-3">
+      {% for trainer in trainers %}
+      <button type="button" class="pixel-box pixel-box-hover reveal group overflow-hidden text-left" data-dialog-open="trainer-{{ forloop.counter }}">
+        <span class="block overflow-hidden">
+          <img src="{% static trainer.image %}" alt="Pixel portrait of {{ trainer.name }}" class="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy">
+        </span>
+        <span class="flex items-center justify-between p-6">
+          <span>
+            <span class="block font-pixel text-sm group-hover:text-blood">{{ trainer.name }}</span>
+            <span class="mt-1 block text-xl text-ink-300">View profile</span>
+          </span>
+          <span class="text-blood transition-transform group-hover:translate-x-1">{% icon 'arrow-right' 'size-6' %}</span>
+        </span>
+      </button>
+      <dialog id="trainer-{{ forloop.counter }}" class="pixel-box pixel-box-gold m-auto w-[min(34rem,calc(100vw-2rem))] p-0 text-paper" aria-labelledby="trainer-title-{{ forloop.counter }}">
+        <div class="flex items-center justify-between bg-ink-850 p-4">
+          <h3 id="trainer-title-{{ forloop.counter }}" class="text-xs">{{ trainer.name }} · Trainer</h3>
+          <button type="button" class="icon-btn" data-dialog-close aria-label="Close">{% icon 'close' 'size-4' %}</button>
+        </div>
+        <div class="p-8 text-center">
+          <img src="{% static trainer.image %}" alt="" class="pixel-avatar mx-auto mb-6 size-36 object-cover">
+          <p class="pixel-badge pixel-badge-lime mb-4">{% icon 'calendar' 'size-3' %} Available {{ trainer.hours }}</p>
+          <p class="text-2xl leading-relaxed text-ink-300">{{ trainer.bio }}</p>
+        </div>
+      </dialog>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# CONTACT #}
+<section id="contact" class="py-24 sm:py-32">
+  <div class="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-2">
+    <div class="reveal">
+      <p class="section-kicker">Contact</p>
+      <h2 class="section-title">Say hello</h2>
+      <p class="section-lead mb-10">Questions about joining the gym or online training? Send us a message.</p>
+      <ul class="mb-10 space-y-4 text-2xl">
+        <li class="flex items-center gap-4"><span class="inline-flex size-11 items-center justify-center bg-gold text-night">{% icon 'clock' 'size-6' %}</span>{{ contact.hours }}</li>
+        <li class="flex items-center gap-4"><span class="inline-flex size-11 items-center justify-center bg-gold text-night">{% icon 'map-pin' 'size-6' %}</span>{{ contact.location }}</li>
+      </ul>
+      <div class="pixel-box aspect-video overflow-hidden">
+        <iframe title="Gym location map" class="size-full" loading="lazy" referrerpolicy="no-referrer"
+          src="https://www.google.com/maps?q=Queensrow+West+Bacoor+Cavite&amp;output=embed"></iframe>
+      </div>
+    </div>
+    <form method="post" action="{% url 'pages:contact' %}" class="pixel-box pixel-box-red reveal self-start p-8 sm:p-10" novalidate>
+      {% csrf_token %}
+      <h3 class="mb-6 text-sm">Send a message</h3>
+      {% include "components/form_errors.html" with form=contact_form %}
+      {% field contact_form.name %}
+      {% field contact_form.email %}
+      {% field contact_form.message %}
+      <button type="submit" class="pixel-btn mt-2 w-full py-4">{% icon 'mail' 'size-5' %} Send message</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

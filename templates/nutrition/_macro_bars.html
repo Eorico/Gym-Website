@@ -1,0 +1,11 @@
+<div class="space-y-5">
+  {% for bar in summary.bars %}
+  <div>
+    <div class="mb-1 flex items-baseline justify-between">
+      <label class="pixel-label" for="bar-{{ bar.key }}{{ suffix }}">{{ bar.label }}</label>
+      <span class="text-lg text-ink-300"><span class="text-paper">{{ bar.value }}</span> / {{ bar.goal }} {{ bar.unit }}</span>
+    </div>
+    <progress id="bar-{{ bar.key }}{{ suffix }}" class="pixel-progress {% cycle 'pixel-progress-red' 'pixel-progress-sky' 'pixel-progress-gold' 'pixel-progress-grape' %}" value="{{ bar.percent }}" max="100">{{ bar.percent }}%</progress>
+  </div>
+  {% endfor %}
+</div>

@@ -1,0 +1,413 @@
+@import "tailwindcss";
+
+/* Scan Django templates and the small JS file for class names. */
+@source "../../templates";
+@source "../../static/js";
+@source "../../core";
+@source "../../accounts";
+@source "../../lessons";
+@source "../../nutrition";
+@source "../../pages";
+@source "../../training";
+@source "../../workouts";
+@source "../../backoffice";
+
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("../fonts/press-start-2p.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "VT323";
+  src: url("../fonts/vt323.woff2") format("woff2");
+  font-display: swap;
+}
+
+@theme {
+  --font-pixel: "Press Start 2P", ui-monospace, monospace;
+  --font-body: "VT323", ui-monospace, monospace;
+
+  /* Light theme. "ink" is the neutral scale: 950-800 are surfaces (light),
+     700 is the chunky pixel outline, 500/300 are muted text, "paper" is body text. */
+  --color-ink-950: #f5f4fa;
+  --color-ink-900: #ffffff;
+  --color-ink-850: #efedf7;
+  --color-ink-800: #e4e1f0;
+  --color-ink-700: #2a2340;
+  --color-ink-500: #8a84a8;
+  --color-ink-300: #575173;
+  --color-ink-200: #dcd8ec;
+  --color-paper: #1b1426;
+  --color-night: #1b1426;   /* always-dark (text on gold/lime, dark overlays) */
+
+  --color-blood: #e5253a;
+  --color-blood-dark: #a8142a;
+  --color-gold: #ffd23f;
+  --color-gold-ink: #9a6200;  /* readable gold text on white */
+  --color-lime: #3ddc84;
+  --color-lime-ink: #137a43;
+  --color-sky: #4cc9f0;
+  --color-sky-ink: #0a6f9e;
+  --color-grape: #8b4dff;
+
+  --px: 4px;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Base                                                                      */
+/* ------------------------------------------------------------------------ */
+@layer base {
+  html {
+    -webkit-font-smoothing: none;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-ink-950 font-body text-xl leading-snug text-paper antialiased;
+    background-image:
+      linear-gradient(rgb(42 35 64 / 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(42 35 64 / 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  h1, h2, h3, h4, .font-pixel {
+    font-family: var(--font-pixel);
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+  }
+
+  img, .pixelated {
+    image-rendering: pixelated;
+  }
+
+  ::selection {
+    background: var(--color-blood);
+    color: white;
+  }
+
+  :focus-visible {
+    outline: var(--px) solid var(--color-sky-ink);
+    outline-offset: var(--px);
+  }
+
+  a {
+    @apply transition-colors;
+  }
+
+  dialog::backdrop {
+    background: rgb(27 20 38 / 0.7);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* Pixel components                                                          */
+/* ------------------------------------------------------------------------ */
+@layer components {
+  /* Stepped 4px border with notched corners + hard drop shadow. */
+  .pixel-box {
+    --edge: var(--color-ink-700);
+    --drop: rgb(42 35 64 / 0.18);
+    @apply bg-ink-900;
+    margin: var(--px);
+    box-shadow:
+      0 calc(var(--px) * -1) 0 0 var(--edge),
+      0 var(--px) 0 0 var(--edge),
+      calc(var(--px) * -1) 0 0 0 var(--edge),
+      var(--px) 0 0 0 var(--edge),
+      calc(var(--px) * 2) calc(var(--px) * 2) 0 0 var(--drop);
+  }
+
+  .pixel-box-hover {
+    transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 160ms;
+  }
+  .pixel-box-hover:hover {
+    --edge: var(--color-blood);
+    --drop: rgb(229 37 58 / 0.25);
+    transform: translate(-4px, -4px);
+  }
+
+  .pixel-box-red { --edge: var(--color-blood); }
+  .pixel-box-gold { --edge: var(--color-gold); }
+  .pixel-box-lime { --edge: var(--color-lime); }
+  .pixel-box-sky { --edge: var(--color-sky); }
+
+  /* Buttons ------------------------------------------------------------- */
+  .pixel-btn {
+    --btn-bg: var(--color-blood);
+    --btn-fg: #fff;
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 px-4 py-3 font-pixel text-[10px] uppercase select-none;
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    margin: var(--px);
+    box-shadow:
+      inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 rgb(0 0 0 / 0.35),
+      inset var(--px) var(--px) 0 0 rgb(255 255 255 / 0.25),
+      0 calc(var(--px) * -1) 0 0 var(--color-night),
+      0 var(--px) 0 0 var(--color-night),
+      calc(var(--px) * -1) 0 0 0 var(--color-night),
+      var(--px) 0 0 0 var(--color-night),
+      calc(var(--px) * 1.5) calc(var(--px) * 1.5) 0 0 rgb(42 35 64 / 0.25);
+    transition: transform 120ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 120ms;
+  }
+  .pixel-btn:hover { filter: brightness(1.08); transform: translate(-2px, -2px); }
+  .pixel-btn:active { transform: translate(2px, 2px); }
+  .pixel-btn:disabled, .pixel-btn[aria-disabled="true"] {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .pixel-btn-gold { --btn-bg: var(--color-gold); --btn-fg: var(--color-night); }
+  .pixel-btn-lime { --btn-bg: var(--color-lime); --btn-fg: var(--color-night); }
+  .pixel-btn-sky { --btn-bg: var(--color-sky); --btn-fg: var(--color-night); }
+  .pixel-btn-ghost { --btn-bg: var(--color-ink-800); --btn-fg: var(--color-paper); }
+  .pixel-btn-sm { @apply px-3 py-2 text-[8px]; }
+
+  .icon-btn {
+    @apply inline-flex size-9 cursor-pointer items-center justify-center bg-ink-800 text-ink-300 transition-colors hover:bg-blood hover:text-white;
+    box-shadow: inset -3px -3px 0 0 rgb(42 35 64 / 0.2);
+  }
+
+  /* Forms --------------------------------------------------------------- */
+  .pixel-input {
+    @apply block w-full bg-white px-3 py-2 font-body text-xl text-paper placeholder:text-ink-500;
+    margin: var(--px) 0;
+    border: 0;
+    box-shadow:
+      0 calc(var(--px) * -1) 0 0 var(--color-ink-700),
+      0 var(--px) 0 0 var(--color-ink-700),
+      calc(var(--px) * -1) 0 0 0 var(--color-ink-700),
+      var(--px) 0 0 0 var(--color-ink-700);
+    outline: none;
+    width: calc(100% - var(--px) * 2);
+    margin-inline: var(--px);
+  }
+  .pixel-input:focus {
+    box-shadow:
+      0 calc(var(--px) * -1) 0 0 var(--color-sky),
+      0 var(--px) 0 0 var(--color-sky),
+      calc(var(--px) * -1) 0 0 0 var(--color-sky),
+      var(--px) 0 0 0 var(--color-sky);
+  }
+  .pixel-input[aria-invalid="true"], .has-error .pixel-input {
+    box-shadow:
+      0 calc(var(--px) * -1) 0 0 var(--color-blood),
+      0 var(--px) 0 0 var(--color-blood),
+      calc(var(--px) * -1) 0 0 0 var(--color-blood),
+      var(--px) 0 0 0 var(--color-blood);
+  }
+  select.pixel-input { @apply cursor-pointer; }
+  input[type="file"].pixel-input { @apply cursor-pointer py-3 text-lg; }
+  input[type="file"].pixel-input::file-selector-button {
+    @apply mr-3 cursor-pointer border-0 bg-ink-700 px-3 py-1 font-pixel text-[8px] text-white uppercase;
+  }
+  input[type="date"].pixel-input::-webkit-calendar-picker-indicator { cursor: pointer; }
+
+  .pixel-checkbox {
+    @apply relative size-5 shrink-0 cursor-pointer appearance-none bg-white;
+    box-shadow: 0 0 0 var(--px) var(--color-ink-700);
+  }
+  .pixel-checkbox:checked {
+    @apply bg-lime;
+    box-shadow: 0 0 0 var(--px) var(--color-ink-700), inset 0 0 0 var(--px) #fff;
+  }
+
+  .pixel-label {
+    @apply mb-1 block font-pixel text-[9px] tracking-wide text-ink-300 uppercase;
+  }
+
+  /* Progress bar (native <progress>, segmented look) ------------------- */
+  .pixel-progress {
+    --bar: var(--color-lime);
+    @apply block h-4 w-full appearance-none bg-ink-850;
+    border: 0;
+    box-shadow: 0 0 0 var(--px) var(--color-ink-700);
+  }
+  .pixel-progress::-webkit-progress-bar { background: var(--color-ink-850); }
+  .pixel-progress::-webkit-progress-value {
+    background: repeating-linear-gradient(90deg, var(--bar) 0 8px, transparent 8px 10px);
+  }
+  .pixel-progress::-moz-progress-bar {
+    background: repeating-linear-gradient(90deg, var(--bar) 0 8px, transparent 8px 10px);
+  }
+  .pixel-progress-red { --bar: var(--color-blood); }
+  .pixel-progress-gold { --bar: var(--color-gold); }
+  .pixel-progress-sky { --bar: var(--color-sky); }
+  .pixel-progress-grape { --bar: var(--color-grape); }
+
+  /* Small bits ---------------------------------------------------------- */
+  .pixel-badge {
+    @apply inline-flex items-center gap-1 bg-ink-800 px-2 py-1 font-pixel text-[8px] text-paper uppercase;
+    box-shadow: inset -2px -2px 0 0 rgb(42 35 64 / 0.2);
+  }
+  .pixel-badge-red { @apply bg-blood text-white; }
+  .pixel-badge-gold { @apply bg-gold text-night; }
+  .pixel-badge-lime { @apply bg-lime text-night; }
+  .pixel-badge-sky { @apply bg-sky text-night; }
+
+  .pixel-divider {
+    @apply my-6 h-1 w-full;
+    background: repeating-linear-gradient(90deg, var(--color-ink-700) 0 8px, transparent 8px 16px);
+  }
+
+  .pixel-avatar {
+    @apply bg-ink-950 object-cover;
+    box-shadow: 0 0 0 var(--px) var(--color-gold), 0 0 0 calc(var(--px) * 2) var(--color-night);
+  }
+
+  .pixel-link {
+    @apply text-sky-ink underline decoration-2 underline-offset-4 hover:text-blood;
+  }
+
+  .blink { animation: blink 1s steps(2, start) infinite; }
+  .bob { animation: bob 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+
+  /* Mascot sprite player ------------------------------------------------- */
+  /* One row of square frames, played with steps(); size via --mascot-size. */
+  .mascot {
+    --mascot-size: 8rem;
+    --frames: 8;
+    --duration: 1.6s;
+    width: var(--mascot-size);
+    height: var(--mascot-size);
+    flex-shrink: 0;
+    background-repeat: no-repeat;
+    background-size: auto 100%;
+    image-rendering: pixelated;
+    animation: mascot-play var(--duration) steps(var(--frames)) infinite;
+  }
+  .mascot-flex { background-image: url("../pixel/mascot/flex.png"); --frames: 8; --duration: 1.6s; }
+  .mascot-wave { background-image: url("../pixel/mascot/wave.png"); --frames: 20; --duration: 3.6s; }
+  .mascot-idle { background-image: url("../pixel/mascot/idle.png"); --frames: 12; --duration: 2.4s; }
+
+  /* Speech bubble for the mascot */
+  .speech {
+    @apply relative bg-white px-3 py-2 font-pixel text-[8px] leading-relaxed text-night;
+    box-shadow: 0 0 0 var(--px) var(--color-night);
+  }
+  .speech::after {
+    content: "";
+    position: absolute;
+    left: 1.25rem;
+    bottom: -10px;
+    width: 8px;
+    height: 8px;
+    background: var(--color-night);
+    box-shadow: 4px -4px 0 0 var(--color-night);
+  }
+
+  /* Scroll reveal (only when JS is on, so content is never hidden without it) */
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1), transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .js .reveal.is-visible { opacity: 1; transform: none; }
+
+  .page-enter { animation: page-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+  /* Hero: photo background + dark scrim so the big type stays readable */
+  .hero {
+    @apply relative isolate overflow-hidden text-white;
+    background: var(--color-night) url("../pixel/img/the-boy.png") center / cover no-repeat;
+    image-rendering: pixelated;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, rgb(27 20 38 / 0.94) 0%, rgb(27 20 38 / 0.78) 45%, rgb(27 20 38 / 0.25) 100%),
+      repeating-linear-gradient(0deg, rgb(0 0 0 / 0.12) 0 2px, transparent 2px 4px);
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 12px;
+    background: repeating-linear-gradient(90deg, var(--color-blood) 0 16px, var(--color-gold) 16px 32px);
+  }
+
+  .section-kicker {
+    @apply mb-4 inline-flex items-center gap-2 font-pixel text-[10px] tracking-widest text-blood uppercase sm:text-xs;
+  }
+  .section-kicker::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    background: currentColor;
+    animation: blink 1.2s steps(2, start) infinite;
+  }
+  .section-title {
+    @apply mb-6 text-2xl leading-snug text-balance sm:text-3xl lg:text-4xl;
+  }
+  .section-lead {
+    @apply mb-12 max-w-3xl text-2xl leading-relaxed text-pretty text-ink-300 sm:text-3xl;
+  }
+
+  /* Sidebar -------------------------------------------------------------- */
+  .nav-link {
+    @apply flex items-center gap-3 px-3 py-2 font-pixel text-[9px] text-ink-300 uppercase hover:bg-ink-800 hover:text-paper;
+  }
+  .nav-link[aria-current="page"] {
+    @apply bg-blood text-white;
+    box-shadow: inset -4px -4px 0 0 rgb(0 0 0 / 0.25);
+  }
+  .nav-link { transition: background-color 120ms, color 120ms, padding 160ms; }
+  .nav-link:hover { padding-left: 1rem; }
+
+  .sidebar {
+    @apply fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col bg-ink-900 transition-transform duration-200 lg:translate-x-0;
+    box-shadow: var(--px) 0 0 0 var(--color-ink-700);
+  }
+  .sidebar.is-open { @apply translate-x-0; }
+
+  /* Flash messages ------------------------------------------------------- */
+  .toast {
+    @apply flex items-start gap-3 px-4 py-3;
+    animation: toast-in 240ms steps(4);
+  }
+  .toast-success { --edge: var(--color-lime); }
+  .toast-error { --edge: var(--color-blood); }
+  .toast-warning { --edge: var(--color-gold); }
+  .toast-info { --edge: var(--color-sky); }
+  .toast.is-leaving { animation: toast-out 240ms steps(4) forwards; }
+}
+
+@keyframes blink {
+  to { visibility: hidden; }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes mascot-play {
+  from { background-position-x: 0; }
+  to { background-position-x: calc(var(--frames) * var(--mascot-size) * -1); }
+}
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(32px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-in { animation: hero-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--delay, 0ms); }
+@keyframes toast-in {
+  from { transform: translateX(32px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes toast-out {
+  to { transform: translateX(32px); opacity: 0; }
+}

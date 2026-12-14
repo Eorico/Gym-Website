@@ -1,0 +1,43 @@
+{% extends "layouts/app.html" %}
+{% load pixel_tags %}
+{% block content %}
+{% url 'backoffice:users' as users_url %}
+{% include "partials/page_header.html" with title="Admin Overview" kicker="Control room" subtitle="Members, roles and subscriptions at a glance." action_url=users_url action_label="Manage users" action_icon="user" %}
+
+<div class="mb-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+  {% url 'backoffice:subscriptions' as subs_url %}
+  {% include "pages/_stat.html" with label="Total users" value=overview.total_users icon="user" color="text-blood" url=users_url %}
+  {% include "pages/_stat.html" with label="Active accounts" value=overview.active_users icon="check" color="text-lime-ink" url=users_url %}
+  {% include "pages/_stat.html" with label="Paid subscriptions" value=overview.paying icon="crown" color="text-gold-ink" url=subs_url %}
+  {% include "pages/_stat.html" with label="New this week" value=overview.new_this_week icon="zap" color="text-sky-ink" url=users_url %}
+</div>
+
+<div class="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
+  <section class="pixel-box reveal p-6" aria-labelledby="plans-heading">
+    <div class="mb-6 flex items-center justify-between">
+      <h2 id="plans-heading" class="text-xs">Subscriptions</h2>
+      <a href="{% url 'backoffice:subscriptions' %}" class="pixel-link text-lg">Details</a>
+    </div>
+    <div class="space-y-5">
+      {% for row in overview.plans %}
+      <div>
+        <div class="mb-1 flex items-baseline justify-between">
+          <span class="pixel-label">{{ row.plan.name }}</span>
+          <span class="text-lg text-ink-300"><span class="text-paper">{{ row.count }}</span> user{{ row.count|pluralize }} · {{ row.percent }}%</span>
+        </div>
+        <progress class="pixel-progress {% cycle 'pixel-progress-sky' 'pixel-progress-gold' 'pixel-progress' 'pixel-progress-red' %}" value="{{ row.percent }}" max="100" aria-label="{{ row.plan.name }} share">{{ row.percent }}%</progress>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="mt-6 text-lg text-ink-300">{{ overview.admins }} admin account{{ overview.admins|pluralize }}.</p>
+  </section>
+
+  <section aria-labelledby="recent-heading">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 id="recent-heading" class="text-xs">Newest members</h2>
+      <a href="{{ users_url }}" class="pixel-link text-lg">All users</a>
+    </div>
+    {% include "backoffice/_user_table.html" with users=overview.recent %}
+  </section>
+</div>
+{% endblock %}

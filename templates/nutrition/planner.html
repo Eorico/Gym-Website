@@ -1,0 +1,119 @@
+{% extends "layouts/app.html" %}
+{% load pixel_tags %}
+{% block content %}
+{% include "partials/page_header.html" with title="Food Grams Planner" kicker="Nutrition" subtitle="Log foods by weight. Macros are calculated for you." %}
+
+<form method="get" class="pixel-box mb-8 flex flex-wrap items-center justify-between gap-3 p-3">
+  <a href="?date={{ previous_day|date:'Y-m-d' }}" class="pixel-btn pixel-btn-ghost pixel-btn-sm" aria-label="Previous day">{% icon 'chevron-left' 'size-4' %}</a>
+  <div class="flex items-center gap-3">
+    <label for="date" class="font-pixel text-[10px]">{{ date|date:"D, M j Y" }}</label>
+    <input id="date" type="date" name="date" value="{{ date|date:'Y-m-d' }}" class="pixel-input w-auto" data-autosubmit>
+    <noscript><button type="submit" class="pixel-btn pixel-btn-sm">Go</button></noscript>
+  </div>
+  <a href="?date={{ next_day|date:'Y-m-d' }}" class="pixel-btn pixel-btn-ghost pixel-btn-sm" aria-label="Next day">{% icon 'chevron-right' 'size-4' %}</a>
+</form>
+
+<div class="grid gap-8 xl:grid-cols-[1fr_24rem]">
+  <div class="space-y-6">
+    {% for meal in summary.meals %}
+    <section class="pixel-box p-5" aria-labelledby="meal-{{ meal.key }}">
+      <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="meal-{{ meal.key }}" class="flex items-center gap-2 text-xs"><span class="text-gold-ink">{% icon 'coffee' 'size-5' %}</span>{{ meal.label }}</h2>
+        <span class="text-lg text-ink-300">{{ meal.macros.kcal|floatformat:0 }} kcal · P {{ meal.macros.protein|floatformat:0 }} · C {{ meal.macros.carbs|floatformat:0 }} · F {{ meal.macros.fat|floatformat:0 }}</span>
+      </div>
+      {% if meal.entries %}
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-lg">
+          <thead class="font-pixel text-[8px] text-ink-500 uppercase">
+            <tr><th class="py-2 pr-3">Food</th><th class="px-2">Grams</th><th class="px-2">kcal</th><th class="px-2">P</th><th class="px-2">C</th><th class="px-2">F</th><th><span class="sr-only">Actions</span></th></tr>
+          </thead>
+          <tbody>
+            {% for entry in meal.entries %}
+            <tr class="border-t-2 border-dashed border-ink-700">
+              <td class="py-2 pr-3">{{ entry.food.name }}</td>
+              <td class="px-2">{{ entry.grams|floatformat:"-1" }} g</td>
+              <td class="px-2 text-blood">{{ entry.macros.kcal }}</td>
+              <td class="px-2 text-sky-ink">{{ entry.macros.protein }}</td>
+              <td class="px-2 text-gold-ink">{{ entry.macros.carbs }}</td>
+              <td class="px-2 text-grape">{{ entry.macros.fat }}</td>
+              <td class="py-1 text-right">
+                {% url 'nutrition:entry_delete' pk=entry.pk as delete_url %}
+                {% include "components/delete_button.html" with url=delete_url label="Remove entry" confirm="Remove this entry?" %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-lg text-ink-500">Nothing logged.</p>
+      {% endif %}
+    </section>
+    {% endfor %}
+  </div>
+
+  <aside class="space-y-6">
+    <section class="pixel-box pixel-box-red p-5" aria-labelledby="totals-heading">
+      <h2 id="totals-heading" class="mb-5 text-xs">Day totals</h2>
+      {% include "nutrition/_macro_bars.html" %}
+    </section>
+
+    <section class="pixel-box pixel-box-lime p-5" aria-labelledby="log-heading">
+      <h2 id="log-heading" class="mb-4 text-xs">Log food</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="entry">
+        <input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}">
+        {% include "components/form_errors.html" with form=entry_form %}
+        {% field entry_form.food %}
+        <div class="grid grid-cols-2 gap-x-3">
+          {% field entry_form.meal %}
+          {% field entry_form.grams %}
+        </div>
+        <button type="submit" class="pixel-btn pixel-btn-lime w-full">{% icon 'plus' 'size-4' %} Add</button>
+      </form>
+    </section>
+
+    <details class="pixel-box p-5" {% if food_form.errors %}open{% endif %}>
+      <summary class="cursor-pointer font-pixel text-xs">Custom food</summary>
+      <p class="my-3 text-lg text-ink-300">Values per 100 g (check the label).</p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="food">
+        <input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}">
+        {% include "components/form_errors.html" with form=food_form %}
+        {% field food_form.name %}
+        <div class="grid grid-cols-2 gap-x-3">
+          {% field food_form.kcal %}{% field food_form.protein %}{% field food_form.carbs %}{% field food_form.fat %}
+        </div>
+        <button type="submit" class="pixel-btn pixel-btn-ghost w-full">{% icon 'save' 'size-4' %} Save food</button>
+      </form>
+      {% if custom_foods %}
+      <ul class="mt-4 space-y-2">
+        {% for food in custom_foods %}
+        <li class="flex items-center justify-between gap-2 text-lg">
+          <span>{{ food.name }} <span class="text-ink-500">· {{ food.kcal|floatformat:0 }} kcal</span></span>
+          {% url 'nutrition:food_delete' pk=food.pk as delete_url %}
+          {% include "components/delete_button.html" with url=delete_url next=date|date:'Y-m-d' label="Delete food" confirm="Delete this custom food and its log entries?" %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </details>
+
+    <details class="pixel-box p-5" {% if target_form.errors %}open{% endif %}>
+      <summary class="cursor-pointer font-pixel text-xs">Daily targets</summary>
+      <form method="post" class="mt-4" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="target">
+        <input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}">
+        {% include "components/form_errors.html" with form=target_form %}
+        <div class="grid grid-cols-2 gap-x-3">
+          {% field target_form.kcal %}{% field target_form.protein %}{% field target_form.carbs %}{% field target_form.fat %}
+        </div>
+        <button type="submit" class="pixel-btn pixel-btn-ghost w-full">{% icon 'save' 'size-4' %} Save targets</button>
+      </form>
+    </details>
+  </aside>
+</div>
+{% endblock %}

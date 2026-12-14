@@ -1,0 +1,67 @@
+{% extends "layouts/app.html" %}
+{% load pixel_tags %}
+{% block content %}
+<a href="{% url 'backoffice:users' %}" class="mb-6 inline-flex items-center gap-2 font-pixel text-[9px] text-ink-300 hover:text-blood">{% icon 'arrow-left' 'size-4' %} All users</a>
+
+<section class="pixel-box pixel-box-red reveal mb-8 flex flex-wrap items-center gap-6 p-6">
+  <img src="{{ member.profile.admin_avatar_url }}" alt="" class="pixel-avatar size-24">
+  <div class="min-w-0 flex-1">
+    <h1 class="mb-2 text-lg">{{ member.profile.name }}</h1>
+    <p class="mb-3 text-xl text-ink-300">@{{ member.username }} · {{ member.email|default:"no email" }}</p>
+    <div class="flex flex-wrap gap-2">{% include "backoffice/_role_badge.html" %}{% include "backoffice/_plan_badge.html" %}{% include "backoffice/_status_badge.html" %}</div>
+  </div>
+  <dl class="grid grid-cols-2 gap-x-6 gap-y-1 text-lg">
+    <dt class="text-ink-300">Joined</dt><dd>{{ member.date_joined|date:"M j, Y" }}</dd>
+    <dt class="text-ink-300">Last login</dt><dd>{{ member.last_login|date:"M j, Y H:i"|default:"Never" }}</dd>
+    <dt class="text-ink-300">Plan since</dt><dd>{{ member.profile.plan_started_at|date:"M j, Y"|default:"—" }}</dd>
+  </dl>
+</section>
+
+<div class="mb-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+  <div class="pixel-box reveal p-5"><p class="font-pixel text-base">{{ activity.lessons_completed }}</p><p class="text-lg text-ink-300">Lessons cleared</p></div>
+  <div class="pixel-box reveal p-5"><p class="font-pixel text-base">{{ activity.training_plans }}</p><p class="text-lg text-ink-300">Training plans</p></div>
+  <div class="pixel-box reveal p-5"><p class="font-pixel text-base">{{ activity.workouts }}</p><p class="text-lg text-ink-300">Workouts</p></div>
+  <div class="pixel-box reveal p-5"><p class="font-pixel text-base">{{ activity.meals_logged }}</p><p class="text-lg text-ink-300">Meals logged</p></div>
+</div>
+
+{% if is_self %}
+<p class="pixel-box pixel-box-sky mb-8 p-4 text-lg">This is your own account. Role, status and deletion are locked so an admin can't lock themselves out.</p>
+{% endif %}
+
+<div class="grid gap-6 lg:grid-cols-2">
+  <section class="pixel-box reveal p-6" aria-labelledby="sub-heading">
+    <h2 id="sub-heading" class="mb-4 text-xs">Subscription</h2>
+    <form method="post" class="flex flex-wrap items-end gap-3">
+      {% csrf_token %}<input type="hidden" name="action" value="plan">
+      <div class="min-w-48 flex-1">{% field plan_form.plan %}</div>
+      <button type="submit" class="pixel-btn pixel-btn-gold mb-4">Change plan</button>
+    </form>
+  </section>
+
+  <section class="pixel-box reveal p-6" aria-labelledby="role-heading">
+    <h2 id="role-heading" class="mb-4 text-xs">Role</h2>
+    <form method="post" class="flex flex-wrap items-end gap-3">
+      {% csrf_token %}<input type="hidden" name="action" value="role">
+      <div class="min-w-48 flex-1">{% field role_form.role %}</div>
+      <button type="submit" class="pixel-btn mb-4" {% if is_self %}disabled{% endif %}>Set role</button>
+    </form>
+  </section>
+
+  <section class="pixel-box reveal p-6 lg:col-span-2" aria-labelledby="account-heading">
+    <h2 id="account-heading" class="mb-4 text-xs">Account actions</h2>
+    <div class="flex flex-wrap gap-3">
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="reset">
+        <button type="submit" class="pixel-btn pixel-btn-ghost">{% icon 'mail' 'size-4' %} Send password reset</button></form>
+      {% if member.is_active %}
+      <form method="post" data-confirm="Deactivate this account? The user won't be able to log in.">{% csrf_token %}<input type="hidden" name="action" value="deactivate">
+        <button type="submit" class="pixel-btn pixel-btn-gold" {% if is_self %}disabled{% endif %}>{% icon 'lock' 'size-4' %} Deactivate</button></form>
+      {% else %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="activate">
+        <button type="submit" class="pixel-btn pixel-btn-lime">{% icon 'check' 'size-4' %} Activate</button></form>
+      {% endif %}
+      <form method="post" data-confirm="Permanently delete @{{ member.username }} and all their data? This cannot be undone.">{% csrf_token %}<input type="hidden" name="action" value="delete">
+        <button type="submit" class="pixel-btn" {% if is_self %}disabled{% endif %}>{% icon 'trash' 'size-4' %} Delete account</button></form>
+    </div>
+  </section>
+</div>
+{% endblock %}

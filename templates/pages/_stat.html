@@ -1,0 +1,8 @@
+{% load pixel_tags %}
+<a href="{{ url }}" class="pixel-box pixel-box-hover flex items-center gap-4 p-5">
+  <span class="{{ color }}">{% icon icon 'size-10' %}</span>
+  <span>
+    <span class="block font-pixel text-base">{{ value }}{% if suffix %}<span class="text-[10px] text-ink-500">/{{ suffix }}</span>{% endif %}</span>
+    <span class="text-lg text-ink-300">{{ label }}</span>
+  </span>
+</a>
