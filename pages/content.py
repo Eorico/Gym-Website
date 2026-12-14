@@ -19,11 +19,11 @@ class Feature:
 
 
 TRAINERS = (
-    Trainer("Ico", "pixel/img/akonato.png", "9 AM - 5 PM",
+    Trainer("Ico", "pixel/trainers/ico.png", "9 AM - 5 PM",
             "Strength training and endurance building, with personalized plans for every goal."),
-    Trainer("David", "pixel/img/david.png", "10 AM - 6 PM",
+    Trainer("David", "pixel/trainers/david.png", "10 AM - 6 PM",
             "High-intensity interval training expert. Burns fat and builds muscle, fast."),
-    Trainer("C-bum", "pixel/img/cbum.png", "8 AM - 4 PM",
+    Trainer("E-bum", "pixel/trainers/ebum.png", "8 AM - 4 PM",
             "Bodybuilding champion focused on muscle development and fat loss."),
 )
 

@@ -22,8 +22,10 @@ and per-user features.
   filter users, see each account's subscription and activity, change plans and roles, deactivate or
   delete accounts, and send password reset emails. Admins can't lock themselves out, and the
   last active admin can't be removed.
-- **Mascot**: an original buzz-cut pixel muscle boy. He flexes in the hero section, and waves then idles in
-  the member and admin sidebars.
+- **Mascot and trainers**: Ico, an original pixel cartoon strongman (skinny upper arms, huge forearms,
+  squinting grin) based on trainer Ico's look. He flexes in the hero section, and waves then idles in the
+  member and admin sidebars. The trainer portraits (Ico, David, E-bum) come from the same rig with different
+  skins, so the site uses no real photos of people.
 - **Light theme with motion**: white UI with red/gold pixel accents, scroll-reveal sections,
   bouncy hover states and page-enter transitions. All motion respects `prefers-reduced-motion`.
 
