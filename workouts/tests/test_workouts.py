@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from core.testing import SeededTestCase
 from django.test import TestCase
 from django.urls import reverse
 
@@ -7,8 +8,9 @@ from workouts.models import Workout
 User = get_user_model()
 
 
-class WorkoutTests(TestCase):
+class WorkoutTests(SeededTestCase):
     def setUp(self):
+        super().setUp()
         self.alice = User.objects.create_user("alice", "a@example.com", "Sup3r-Secret!")
         self.bob = User.objects.create_user("bob", "b@example.com", "Sup3r-Secret!")
         self.client.force_login(self.alice)

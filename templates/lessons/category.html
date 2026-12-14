@@ -1,7 +1,7 @@
 {% extends "layouts/app.html" %}
 {% load static pixel_tags %}
 {% block content %}
-<a href="{% url 'lessons:index' %}" class="mb-6 inline-flex items-center gap-2 font-pixel text-[9px] text-ink-300 hover:text-gold">{% icon 'arrow-left' 'size-4' %} All lessons</a>
+<a href="{% url 'lessons:index' %}" class="mb-6 inline-flex items-center gap-2 font-pixel text-[9px] text-ink-300 hover:text-blood">{% icon 'arrow-left' 'size-4' %} All lessons</a>
 <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
   <div class="flex items-center gap-4">
     <img src="{% static category.badge %}" alt="" class="size-16">
@@ -22,7 +22,7 @@
     </a>
     <div class="flex flex-1 flex-col p-4">
       <div class="mb-2 flex items-start justify-between gap-2">
-        <h2 class="text-[11px]"><a href="{{ exercise.get_absolute_url }}" class="hover:text-gold">{{ exercise.name }}</a></h2>
+        <h2 class="text-[11px]"><a href="{{ exercise.get_absolute_url }}" class="hover:text-blood">{{ exercise.name }}</a></h2>
         {% if done %}<span class="pixel-badge pixel-badge-lime shrink-0">{% icon 'check' 'size-3' %} Done</span>{% endif %}
       </div>
       <p class="mb-4 flex-1 text-lg text-ink-300">{{ exercise.description|truncatewords:22 }}</p>

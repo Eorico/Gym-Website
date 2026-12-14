@@ -9,8 +9,8 @@
   {% with progress=workout.progress %}
   <article class="pixel-box {% if progress.1 and progress.0 == progress.1 %}pixel-box-lime{% endif %} flex flex-col p-6">
     <div class="mb-3 flex items-start justify-between gap-3">
-      <h2 class="text-xs"><a href="{{ workout.get_absolute_url }}" class="hover:text-gold">{{ workout.name }}</a></h2>
-      <span class="text-lime">{% icon 'bulletlist' 'size-6' %}</span>
+      <h2 class="text-xs"><a href="{{ workout.get_absolute_url }}" class="hover:text-blood">{{ workout.name }}</a></h2>
+      <span class="text-lime-ink">{% icon 'bulletlist' 'size-6' %}</span>
     </div>
     <p class="mb-4 text-lg text-ink-300">{% if workout.scheduled_for %}{{ workout.scheduled_for|date:"D, M j" }}{% else %}Unscheduled{% endif %} · {{ progress.1 }} exercise{{ progress.1|pluralize }}</p>
     <progress class="pixel-progress mb-6" value="{{ progress.0 }}" max="{{ progress.1|default:1 }}" aria-label="Completed exercises">{{ progress.0 }}</progress>

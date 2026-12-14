@@ -18,6 +18,14 @@ and per-user features.
   It comes with a starter food catalogue, and you can add custom foods.
 - **Subscription (mock)**: pick a plan. No payment details are collected and nothing is charged.
 - **Pixel avatars**: uploads are converted to 32×32 pixel art. Without an upload, a unique sprite is generated.
+- **Admin dashboard (RBAC)**: admins log in on the same page and land on `/manage/`. They can search and
+  filter users, see each account's subscription and activity, change plans and roles, deactivate or
+  delete accounts, and send password reset emails. Admins can't lock themselves out, and the
+  last active admin can't be removed.
+- **Mascot**: an original buzz-cut pixel muscle boy. He flexes in the hero section, and waves then idles in
+  the member and admin sidebars.
+- **Light theme with motion**: white UI with red/gold pixel accents, scroll-reveal sections,
+  bouncy hover states and page-enter transitions. All motion respects `prefers-reduced-motion`.
 
 ## Architecture
 
@@ -31,8 +39,17 @@ The project uses MVT plus a layered backend. Each layer has one job:
 | **Repositories** | `*/repositories.py`, `core/repositories` | The only ORM access. `OwnedRepository` scopes every query to its owner |
 | **Services** | `*/services.py`, `core/services` | Business rules. `OwnedCrudService` gives every feature CRUD with ownership checks |
 | **Utils** | `core/utils` | Pixel-art converter, sprite generator, safe image upload, client IP, dates |
-| **Cache** | `core/cache` | `CacheManager` (namespaced keys, per-user invalidation), `RateLimiter`, `LoginAttemptTracker` |
-| **Middleware** | `core/middleware` | Security headers/CSP, per-IP rate limiting, no-store for private pages |
+| **Cache** | `core/cache` | `CacheManager` (namespaced keys, per-user invalidation), `RateLimiter`, `LoginAttemptTracker`, `CounterStore` (MongoDB or cache) |
+| **Middleware** | `core/middleware` | Security headers/CSP, 2-minute rate limiting on every request, no-store for private pages |
+
+**Database: MongoDB.** Django talks to MongoDB through the official
+[`django-mongodb-backend`](https://github.com/mongodb/django-mongodb-backend). Primary keys are ObjectIds,
+so URLs use an `<oid:pk>` converter. There is no SQLite anymore.
+
+**RBAC** (`accounts/rbac.py`): each `Profile` has a `role` (`member` or `admin`). Roles map to permissions
+(`app.use`, `admin.view`, `users.manage`, ...). Views declare `required_perm`, and `PermissionRequiredMixin`
+enforces it: members get 403 in `/manage/`, and admins following a member link are redirected to their own
+dashboard. After login, everyone lands on their role's home page.
 
 How the code applies the principles:
 
@@ -47,8 +64,12 @@ How the code applies the principles:
 - Secrets and `DEBUG` come from environment variables (`.env`). The app refuses to start in production without a secret key.
 - Strict **Content-Security-Policy** (no inline scripts or styles), `X-Frame-Options: DENY`,
   `Permissions-Policy`, COOP/CORP, and HSTS plus secure cookies when `DEBUG` is off.
-- **Brute-force protection**: login lockout per username+IP, plus per-IP rate limits on login, signup,
-  password reset and the contact form.
+- **Rate limiting on every request, in 2-minute windows**: a global budget per client (`GLOBAL_RATE_LIMIT`,
+  default 300 requests / 2 min per signed-in user or IP), plus stricter per-IP limits on login, signup,
+  password reset and the contact form. Blocked clients get `429` with `Retry-After`. Counters are atomic
+  documents in MongoDB with a TTL index, so the limits hold across all gunicorn workers.
+- **Brute-force protection**: login lockout per username+IP for 2 minutes after 5 failures.
+- **RBAC** for the admin area. Every admin action is a CSRF-protected POST and is written to the audit log.
 - **No IDOR**: every per-user query goes through `OwnedRepository`, so another user's ID returns 404.
 - CSRF on every form. Logout and deletes are POST-only. `next` redirects are validated.
 - Password strength validators, and password reset links expire after 1 hour. The reset page never reveals whether an email exists.
@@ -71,14 +92,24 @@ so they don't flicker.
 
 ## Getting started
 
-Requirements: Python 3.12+ and Node 18+ (Node is only needed to rebuild CSS).
+Requirements: Python 3.12+, **MongoDB 7+** (local server or Atlas) and Node 18+ (Node is only needed to rebuild CSS).
 
 ```bash
 python -m venv .venv && .venv\Scripts\activate      # Windows (use source .venv/bin/activate elsewhere)
 pip install -r requirements.txt
-copy .env.example .env                                 # then set DJANGO_SECRET_KEY
-python manage.py migrate                               # also seeds the lessons and the food catalogue
+copy .env.example .env                                 # set DJANGO_SECRET_KEY, MONGODB_URI, ADMIN_*
+python manage.py migrate                               # creates collections, seeds lessons + foods
+python manage.py create_admin                          # admin account from ADMIN_USERNAME / ADMIN_PASSWORD
 python manage.py runserver
+```
+
+Then log in with the admin account on the normal login page to open the admin dashboard.
+
+Asset commands:
+
+```bash
+python manage.py pixelate_assets   # pixelate source images/GIFs into static/pixel/
+python manage.py build_mascot      # render the mascot sprite sheets (flex / wave / idle)
 ```
 
 Frontend (Tailwind CSS v4, self-hosted pixel fonts and icons):
@@ -89,7 +120,7 @@ npm run build          # copies fonts/icons and builds static/css/app.css
 npm run watch:css      # while editing templates
 ```
 
-Tests:
+Tests (they need a running MongoDB; Django creates and drops a `test_` database):
 
 ```bash
 python manage.py test
@@ -100,8 +131,8 @@ In development, password-reset emails are printed to the terminal. Set the SMTP 
 ## Deploying (e.g. Render)
 
 Use `build.sh` as the build command and `gunicorn EoWeb.wsgi:application` (`Procfile`) to start.
-Set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, and `TRUST_X_FORWARDED_FOR=True`
-when running behind the platform's proxy. User avatars are stored in `media/`. On hosts with ephemeral disks,
+Set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `MONGODB_URI` (e.g. a MongoDB
+Atlas connection string), `MONGODB_NAME`, and `TRUST_X_FORWARDED_FOR=True` when running behind the platform's proxy. User avatars are stored in `media/`. On hosts with ephemeral disks,
 use persistent storage for that folder.
 
 ## Credits

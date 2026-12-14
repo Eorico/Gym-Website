@@ -26,10 +26,33 @@ APP_NAV = (
 )
 
 
+ADMIN_NAV = (
+    NavItem("Overview", "backoffice:dashboard", "chart", "backoffice:dashboard"),
+    NavItem("User Accounts", "backoffice:users", "user", "backoffice:user"),
+    NavItem("Subscriptions", "backoffice:subscriptions", "crown", "backoffice:subscriptions"),
+    NavItem("My Profile", "accounts:profile", "shield", "accounts:profile"),
+)
+
+
 def site(request):
+    from pages.content import CONTACT
+
+    from accounts.rbac import Role, home_url_name, role_of
+
+    user = getattr(request, "user", None)
+    role = role_of(user) if user is not None else ""
+    nav = ADMIN_NAV if role == Role.ADMIN else APP_NAV
     match = getattr(request, "resolver_match", None)
     active = ""
     if match is not None:
-        active_items = [item for item in APP_NAV if item.match in (match.view_name, match.namespace)]
+        names = (match.view_name, match.namespace)
+        active_items = [item for item in nav if item.match in names or item.url_name == match.view_name]
         active = active_items[0].url_name if active_items else ""
-    return {"SITE_NAME": "GYM PREDATOR", "app_nav": APP_NAV, "active_nav": active}
+    return {
+        "SITE_NAME": "GYM PREDATOR",
+        "SITE_CONTACT": CONTACT,
+        "app_nav": nav,
+        "active_nav": active,
+        "is_admin": role == Role.ADMIN,
+        "home_url_name": home_url_name(user) if role else "pages:dashboard",
+    }

@@ -3,19 +3,19 @@
 {% block content %}
 {% include "partials/page_header.html" with title="Choose your plan" kicker="Subscription" subtitle="Switch plans any time." %}
 <div class="pixel-box pixel-box-sky mb-8 flex items-start gap-3 p-4 text-lg">
-  <span class="text-sky">{% icon 'zap' 'size-5' %}</span>
-  <p><strong class="font-pixel text-[9px] text-sky">DEMO MODE</strong> - subscribing here is a mock. No payment details are collected and nothing is charged.</p>
+  <span class="text-sky-ink">{% icon 'zap' 'size-5' %}</span>
+  <p><strong class="font-pixel text-[9px] text-sky-ink">DEMO MODE</strong> - subscribing here is a mock. No payment details are collected and nothing is charged.</p>
 </div>
 <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
   {% for plan in plans %}
   <article class="pixel-box {% if plan.code == current_plan %}pixel-box-lime{% elif plan.highlight %}pixel-box-gold{% endif %} relative flex flex-col p-6">
     {% if plan.highlight %}<span class="pixel-badge pixel-badge-gold absolute -top-3 right-4">Popular</span>{% endif %}
-    <span class="mb-4 {% if plan.highlight %}text-gold{% else %}text-blood{% endif %}">{% icon plan.icon 'size-10' %}</span>
+    <span class="mb-4 {% if plan.highlight %}text-gold-ink{% else %}text-blood{% endif %}">{% icon plan.icon 'size-10' %}</span>
     <h2 class="mb-3 text-sm">{{ plan.name }}</h2>
     <p class="mb-1 font-pixel text-lg text-paper">{% if plan.is_free %}FREE{% else %}&#8369;{{ plan.price_php|thousands }}{% endif %}</p>
     <p class="mb-6 text-lg text-ink-300">{{ plan.period }}</p>
     <ul class="mb-8 flex-1 space-y-2 text-lg">
-      {% for perk in plan.perks %}<li class="flex gap-2"><span class="mt-1 text-lime">{% icon 'check' 'size-4' %}</span>{{ perk }}</li>{% endfor %}
+      {% for perk in plan.perks %}<li class="flex gap-2"><span class="mt-1 text-lime-ink">{% icon 'check' 'size-4' %}</span>{{ perk }}</li>{% endfor %}
     </ul>
     {% if plan.code == current_plan %}
       <span class="pixel-btn pixel-btn-lime w-full" aria-disabled="true">{% icon 'check' 'size-4' %} Current plan</span>

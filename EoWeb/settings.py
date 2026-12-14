@@ -41,12 +41,13 @@ CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 TRUST_X_FORWARDED_FOR = env_bool("TRUST_X_FORWARDED_FOR", False)
 
 INSTALLED_APPS = [
-    "django.contrib.admin",
-    "django.contrib.auth",
-    "django.contrib.contenttypes",
+    "core.mongo_apps.MongoAdminConfig",
+    "core.mongo_apps.MongoAuthConfig",
+    "core.mongo_apps.MongoContentTypesConfig",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django_mongodb_backend",
     # Project apps
     "core",
     "accounts",
@@ -55,6 +56,7 @@ INSTALLED_APPS = [
     "training",
     "workouts",
     "nutrition",
+    "backoffice",
 ]
 
 MIDDLEWARE = [
@@ -94,14 +96,22 @@ WSGI_APPLICATION = "EoWeb.wsgi.application"
 # --------------------------------------------------------------------------- #
 # Database
 # --------------------------------------------------------------------------- #
+# MongoDB is the only database (django-mongodb-backend). Point MONGODB_URI at a
+# local server or a MongoDB Atlas cluster.
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / os.getenv("DJANGO_SQLITE_NAME", "db.sqlite3"),
+        "ENGINE": "django_mongodb_backend",
+        "HOST": os.getenv("MONGODB_URI", "mongodb://localhost:27017"),
+        "NAME": os.getenv("MONGODB_NAME", "gym_predator"),
     }
 }
 
-DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+DEFAULT_AUTO_FIELD = "django_mongodb_backend.fields.ObjectIdAutoField"
+MIGRATION_MODULES = {
+    "admin": "mongo_migrations.admin",
+    "auth": "mongo_migrations.auth",
+    "contenttypes": "mongo_migrations.contenttypes",
+}
 
 # --------------------------------------------------------------------------- #
 # Cache (used by core.cache for catalog caching, rate limiting, login lockout)
@@ -133,14 +143,22 @@ PASSWORD_RESET_TIMEOUT = 60 * 60  # reset links are valid for 1 hour
 
 # Login lockout: N failed attempts per (username, IP) locks for LOCKOUT seconds.
 LOGIN_MAX_ATTEMPTS = int(os.getenv("LOGIN_MAX_ATTEMPTS", "5"))
-LOGIN_LOCKOUT_SECONDS = int(os.getenv("LOGIN_LOCKOUT_SECONDS", "900"))
+LOGIN_LOCKOUT_SECONDS = 120  # 2 minutes
 
-# Per-IP rate limits for sensitive POST endpoints: url_name -> (requests, seconds)
+# --------------------------------------------------------------------------- #
+# Rate limiting: every request is counted in 2-minute windows.
+# Counters live in MongoDB so the limits are shared by all server workers.
+# --------------------------------------------------------------------------- #
+RATE_LIMIT_WINDOW = 120  # seconds
+RATE_LIMIT_STORE = os.getenv("RATE_LIMIT_STORE", "core.cache.counter_store.MongoCounterStore")
+# All requests per client (signed-in user, else IP): (requests, seconds)
+GLOBAL_RATE_LIMIT = (int(os.getenv("GLOBAL_RATE_LIMIT", "300")), RATE_LIMIT_WINDOW)
+# Stricter per-IP limits for sensitive POST endpoints: url_name -> (requests, seconds)
 RATE_LIMITS = {
-    "accounts:login": (10, 60),
-    "accounts:signup": (5, 300),
-    "accounts:password_reset": (5, 900),
-    "pages:contact": (5, 300),
+    "accounts:login": (10, RATE_LIMIT_WINDOW),
+    "accounts:signup": (5, RATE_LIMIT_WINDOW),
+    "accounts:password_reset": (5, RATE_LIMIT_WINDOW),
+    "pages:contact": (5, RATE_LIMIT_WINDOW),
 }
 
 # --------------------------------------------------------------------------- #

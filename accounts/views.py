@@ -16,6 +16,7 @@ from core.views import AppTemplateView, PageMixin, ServiceMixin
 from .forms import (AvatarForm, LoginForm, PixelPasswordChangeForm, PixelPasswordResetForm,
                     PixelSetPasswordForm, ProfileForm, SignupForm)
 from .plans import PLANS
+from .rbac import home_url_name
 from .services import AuthService, ProfileService, RegistrationService, SubscriptionService
 
 
@@ -24,7 +25,7 @@ class GuestOnlyMixin:
 
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
-            return redirect("pages:dashboard")
+            return redirect(home_url_name(request.user))
         return super().dispatch(request, *args, **kwargs)
 
 
@@ -34,7 +35,7 @@ class AuthFormView(GuestOnlyMixin, ServiceMixin, PageMixin, FormView):
         if candidate and url_has_allowed_host_and_scheme(candidate, allowed_hosts={self.request.get_host()},
                                                          require_https=self.request.is_secure()):
             return candidate
-        return reverse("pages:dashboard")
+        return ""
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -56,7 +57,7 @@ class LoginView(AuthFormView):
             form.add_error(None, error.message)
             return self.form_invalid(form)
         messages.success(self.request, f"Welcome back, {user.profile.name}!")
-        return redirect(self.safe_next_url())
+        return redirect(self.safe_next_url() or home_url_name(user))
 
 
 class SignupView(AuthFormView):
@@ -116,6 +117,7 @@ class PasswordChangeView(auth_views.PasswordChangeView):
 
 
 class ProfileView(AppTemplateView):
+    required_perm = None  # members and admins both have a profile
     template_name = "accounts/profile.html"
     service_class = ProfileService
     page_title = "Profile"

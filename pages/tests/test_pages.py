@@ -1,13 +1,15 @@
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from core.testing import SeededTestCase
 from django.test import TestCase
 from django.urls import reverse
 
 from pages.models import ContactMessage
 
 
-class PagesTests(TestCase):
+class PagesTests(SeededTestCase):
     def setUp(self):
+        super().setUp()
         cache.clear()
 
     def test_home_renders_public(self):
@@ -32,7 +34,7 @@ class PagesTests(TestCase):
         self.assertContains(self.client.get("/definitely-missing/"), "Level not found", status_code=404)
 
 
-class SmokeTests(TestCase):
+class SmokeTests(SeededTestCase):
     """Every page renders (catches template errors) for guests and signed-in users."""
 
     PUBLIC = ["pages:home", "accounts:login", "accounts:signup", "accounts:password_reset",
@@ -42,6 +44,7 @@ class SmokeTests(TestCase):
                "accounts:password_change"]
 
     def setUp(self):
+        super().setUp()
         cache.clear()
 
     def test_public_pages(self):

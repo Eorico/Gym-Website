@@ -3,20 +3,20 @@
 {% block content %}
 <section class="pixel-box pixel-box-red mb-8 grid items-center gap-6 overflow-hidden p-6 sm:p-8 md:grid-cols-[1fr_auto]">
   <div>
-    <p class="mb-3 font-pixel text-[9px] text-gold">PLAYER 1 · LEVEL {{ stats.level }}</p>
+    <p class="mb-3 font-pixel text-[9px] text-gold-ink">PLAYER 1 · LEVEL {{ stats.level }}</p>
     <h1 class="mb-3 text-lg sm:text-xl">Welcome back, {{ user.profile.name }}!</h1>
     <p class="mb-5 text-2xl text-ink-300">{% if stats.lessons_completed %}You've cleared {{ stats.lessons_completed }} of {{ stats.lessons_total }} lessons. Keep the streak alive.{% else %}Your adventure starts with your first free lesson.{% endif %}</p>
     <label class="pixel-label" for="xp">Lesson XP · {{ stats.lesson_percent }}%</label>
     <progress id="xp" class="pixel-progress pixel-progress-gold max-w-md" value="{{ stats.lessons_completed }}" max="{{ stats.lessons_total }}">{{ stats.lesson_percent }}%</progress>
   </div>
-  <img src="{{ user.profile.avatar_url }}" alt="" class="pixel-avatar float-8bit hidden size-32 md:block">
+  <img src="{{ user.profile.avatar_url }}" alt="" class="pixel-avatar bob hidden size-32 md:block">
 </section>
 
 <div class="mb-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
   {% url 'lessons:index' as lessons_url %}{% url 'training:list' as training_url %}{% url 'workouts:list' as workouts_url %}{% url 'nutrition:planner' as nutrition_url %}
-  {% include "pages/_stat.html" with label="Lessons cleared" value=stats.lessons_completed suffix=stats.lessons_total icon="book-open" color="text-gold" url=lessons_url %}
-  {% include "pages/_stat.html" with label="Training plans" value=stats.plans icon="calendar-weeks" color="text-sky" url=training_url %}
-  {% include "pages/_stat.html" with label="Workout lists" value=stats.workouts icon="bulletlist" color="text-lime" url=workouts_url %}
+  {% include "pages/_stat.html" with label="Lessons cleared" value=stats.lessons_completed suffix=stats.lessons_total icon="book-open" color="text-gold-ink" url=lessons_url %}
+  {% include "pages/_stat.html" with label="Training plans" value=stats.plans icon="calendar-weeks" color="text-sky-ink" url=training_url %}
+  {% include "pages/_stat.html" with label="Workout lists" value=stats.workouts icon="bulletlist" color="text-lime-ink" url=workouts_url %}
   {% include "pages/_stat.html" with label="Kcal today" value=stats.nutrition.totals.kcal suffix=stats.nutrition.target.kcal icon="apple" color="text-blood" url=nutrition_url %}
 </div>
 

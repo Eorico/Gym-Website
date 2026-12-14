@@ -22,7 +22,8 @@ const icons = [
   "login", "menu", "close", "check", "plus", "trash", "pencil", "heart", "trophy", "fire",
   "zap", "lock", "eye", "arrow-left", "arrow-right", "chevron-left", "chevron-right",
   "human-arms-up", "star", "image", "gear", "shield", "card", "coffee", "calendar", "chart",
-  "notes", "gamepad", "sword", "clipboard-note", "save", "upload", "mail",
+  "notes", "gamepad", "sword", "clipboard-note", "save", "upload", "mail", "arrow-up", "clock",
+  "map-pin",
 ];
 for (const name of icons) {
   const svg = readFileSync(join(root, "node_modules", "pixelarticons", "svg", `${name}.svg`), "utf8")

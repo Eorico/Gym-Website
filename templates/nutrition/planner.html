@@ -18,7 +18,7 @@
     {% for meal in summary.meals %}
     <section class="pixel-box p-5" aria-labelledby="meal-{{ meal.key }}">
       <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="meal-{{ meal.key }}" class="flex items-center gap-2 text-xs"><span class="text-gold">{% icon 'coffee' 'size-5' %}</span>{{ meal.label }}</h2>
+        <h2 id="meal-{{ meal.key }}" class="flex items-center gap-2 text-xs"><span class="text-gold-ink">{% icon 'coffee' 'size-5' %}</span>{{ meal.label }}</h2>
         <span class="text-lg text-ink-300">{{ meal.macros.kcal|floatformat:0 }} kcal · P {{ meal.macros.protein|floatformat:0 }} · C {{ meal.macros.carbs|floatformat:0 }} · F {{ meal.macros.fat|floatformat:0 }}</span>
       </div>
       {% if meal.entries %}
@@ -33,8 +33,8 @@
               <td class="py-2 pr-3">{{ entry.food.name }}</td>
               <td class="px-2">{{ entry.grams|floatformat:"-1" }} g</td>
               <td class="px-2 text-blood">{{ entry.macros.kcal }}</td>
-              <td class="px-2 text-sky">{{ entry.macros.protein }}</td>
-              <td class="px-2 text-gold">{{ entry.macros.carbs }}</td>
+              <td class="px-2 text-sky-ink">{{ entry.macros.protein }}</td>
+              <td class="px-2 text-gold-ink">{{ entry.macros.carbs }}</td>
               <td class="px-2 text-grape">{{ entry.macros.fat }}</td>
               <td class="py-1 text-right">
                 {% url 'nutrition:entry_delete' pk=entry.pk as delete_url %}

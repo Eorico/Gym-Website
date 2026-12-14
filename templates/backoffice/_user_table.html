@@ -1,0 +1,39 @@
+{% load pixel_tags %}
+<div class="pixel-box reveal overflow-x-auto">
+  <table class="w-full min-w-[44rem] text-left text-lg">
+    <thead class="bg-ink-850 font-pixel text-[8px] text-ink-300 uppercase">
+      <tr>
+        <th scope="col" class="px-4 py-3">User</th>
+        <th scope="col" class="px-3">Role</th>
+        <th scope="col" class="px-3">Plan</th>
+        {% if show_since %}<th scope="col" class="px-3">Subscribed</th>{% endif %}
+        <th scope="col" class="px-3">Status</th>
+        <th scope="col" class="px-3">Joined</th>
+        <th scope="col"><span class="sr-only">Open</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for member in users %}
+      <tr class="border-t-2 border-dashed border-ink-200 hover:bg-ink-850">
+        <td class="px-4 py-2">
+          <a href="{% url 'backoffice:user' pk=member.pk %}" class="flex items-center gap-3">
+            <img src="{{ member.profile.admin_avatar_url }}" alt="" class="size-9 bg-ink-950">
+            <span class="min-w-0">
+              <span class="block truncate font-pixel text-[9px] hover:text-blood">{{ member.profile.name }}</span>
+              <span class="block truncate text-base text-ink-300">@{{ member.username }} · {{ member.email|default:"no email" }}</span>
+            </span>
+          </a>
+        </td>
+        <td class="px-3">{% include "backoffice/_role_badge.html" %}</td>
+        <td class="px-3">{% include "backoffice/_plan_badge.html" %}</td>
+        {% if show_since %}<td class="px-3 text-ink-300">{{ member.profile.plan_started_at|date:"M j, Y"|default:"—" }}</td>{% endif %}
+        <td class="px-3">{% include "backoffice/_status_badge.html" %}</td>
+        <td class="px-3 text-ink-300">{{ member.date_joined|date:"M j, Y" }}</td>
+        <td class="px-3 text-right"><a href="{% url 'backoffice:user' pk=member.pk %}" class="icon-btn" aria-label="Manage {{ member.username }}">{% icon 'chevron-right' 'size-4' %}</a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="px-4 py-10 text-center text-ink-300">No users match these filters.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

@@ -1,4 +1,5 @@
-Django>=5.2,<6.1
+Django>=6.0,<6.1
+django-mongodb-backend>=6.0,<6.1
 pillow>=11.0
 whitenoise>=6.9
 gunicorn>=23.0

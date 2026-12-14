@@ -58,6 +58,28 @@
     if (!toast.classList.contains("toast-error")) setTimeout(() => dismiss(toast), 5000);
   });
 
+  // Scroll reveal: fade/slide sections in once as they enter the viewport ----
+  const revealables = $$(".reveal");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!("IntersectionObserver" in window) || reduceMotion) {
+    revealables.forEach((el) => el.classList.add("is-visible"));
+  } else {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    // Stagger siblings inside the same grid for a cascading entrance.
+    revealables.forEach((el) => {
+      const siblings = el.parentElement ? $$(":scope > .reveal", el.parentElement) : [el];
+      const step = Math.min(siblings.indexOf(el), 6);
+      el.style.setProperty("--reveal-delay", step * 70 + "ms");
+      observer.observe(el);
+    });
+  }
+
   // Auto-submit selects (e.g. date pickers) --------------------------------
   $$("[data-autosubmit]").forEach((input) => input.addEventListener("change", () => input.form?.submit()));
 })();

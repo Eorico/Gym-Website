@@ -6,6 +6,8 @@ can be swapped or faked in tests (Dependency Inversion).
 
 from typing import Any, Generic, Iterable, TypeVar
 
+from bson.errors import InvalidId
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import QuerySet
 
@@ -31,7 +33,7 @@ class BaseRepository(Generic[ModelT]):
     def get(self, **lookups: Any) -> ModelT:
         try:
             return self.get_queryset().get(**lookups)
-        except self.model.DoesNotExist as exc:
+        except (self.model.DoesNotExist, ValidationError, InvalidId, ValueError, TypeError) as exc:
             raise NotFoundError(f"{self.model._meta.verbose_name.capitalize()} not found.") from exc
 
     def first(self, **lookups: Any) -> ModelT | None:
@@ -68,7 +70,7 @@ class OwnedRepository(BaseRepository[ModelT]):
     def get_for_user(self, user, pk: Any) -> ModelT:
         try:
             return self.for_user(user).get(pk=pk)
-        except (self.model.DoesNotExist, ValueError, TypeError) as exc:
+        except (self.model.DoesNotExist, ValidationError, InvalidId, ValueError, TypeError) as exc:
             raise NotFoundError(f"{self.model._meta.verbose_name.capitalize()} not found.") from exc
 
     def create_for_user(self, user, **data: Any) -> ModelT:

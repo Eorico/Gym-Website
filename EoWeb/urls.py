@@ -12,6 +12,7 @@ urlpatterns = [
     path("app/training/", include("training.urls")),
     path("app/workouts/", include("workouts.urls")),
     path("app/nutrition/", include("nutrition.urls")),
+    path("manage/", include("backoffice.urls")),
     path("", include("pages.urls")),
 ]
 

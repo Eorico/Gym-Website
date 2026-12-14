@@ -1,0 +1,1 @@
+{% load pixel_tags %}<span class="pixel-badge {% if member.profile.plan == 'free' %}{% elif member.profile.plan == 'vip' %}pixel-badge-red{% else %}pixel-badge-gold{% endif %}">{% icon member.profile.plan_info.icon 'size-3' %} {{ member.profile.plan_info.name }}</span>

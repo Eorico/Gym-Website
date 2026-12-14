@@ -1,11 +1,12 @@
 from io import BytesIO
 
 from django.core.cache import cache
+from core.testing import SeededTestCase
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
-from core.cache import CacheManager, LoginAttemptTracker, RateLimiter
+from core.cache import CacheCounterStore, CacheManager, LoginAttemptTracker, MongoCounterStore, RateLimiter
 from core.utils.pixelate import PixelArtConfig, PixelArtConverter
 from core.utils.sprites import PixelAvatarGenerator
 
@@ -38,6 +39,7 @@ class PixelArtConverterTests(SimpleTestCase):
 
 class CacheLayerTests(SimpleTestCase):
     def setUp(self):
+        super().setUp()
         cache.clear()
 
     def test_invalidate_user_changes_user_keys(self):
@@ -47,12 +49,12 @@ class CacheLayerTests(SimpleTestCase):
         self.assertNotEqual(before, manager.user_key(7, "stats"))
 
     def test_rate_limiter_blocks_after_limit(self):
-        limiter = RateLimiter(clock=lambda: 1000)
+        limiter = RateLimiter(store=CacheCounterStore(), clock=lambda: 1000)
         results = [limiter.hit("ip", limit=2, window=60).allowed for _ in range(3)]
         self.assertEqual(results, [True, True, False])
 
     def test_login_tracker_locks_and_resets(self):
-        tracker = LoginAttemptTracker(max_attempts=2, lockout_seconds=60)
+        tracker = LoginAttemptTracker(store=CacheCounterStore(), max_attempts=2, lockout_seconds=60)
         tracker.register_failure("bob|1.1.1.1")
         self.assertFalse(tracker.is_locked("bob|1.1.1.1"))
         tracker.register_failure("bob|1.1.1.1")
@@ -61,8 +63,9 @@ class CacheLayerTests(SimpleTestCase):
         self.assertFalse(tracker.is_locked("bob|1.1.1.1"))
 
 
-class MiddlewareTests(TestCase):
+class MiddlewareTests(SeededTestCase):
     def setUp(self):
+        super().setUp()
         cache.clear()
 
     def test_security_headers_present(self):
@@ -75,7 +78,21 @@ class MiddlewareTests(TestCase):
         self.assertEqual(response["X-Frame-Options"], "DENY")
         self.assertIn("camera=()", response["Permissions-Policy"])
 
-    @override_settings(RATE_LIMITS={"pages:contact": (2, 60)})
+    def test_mongo_counter_store_is_atomic_and_expires(self):
+        store = MongoCounterStore()
+        self.assertEqual([store.incr("k", 120) for _ in range(3)], [1, 2, 3])
+        self.assertEqual(store.get("k"), 3)
+        store.delete("k")
+        self.assertEqual(store.get("k"), 0)
+
+    @override_settings(GLOBAL_RATE_LIMIT=(3, 120))
+    def test_global_limit_applies_to_every_request(self):
+        statuses = [self.client.get(reverse("pages:home")).status_code for _ in range(4)]
+        self.assertEqual(statuses, [200, 200, 200, 429])
+        response = self.client.get(reverse("accounts:login"))
+        self.assertLessEqual(int(response["Retry-After"]), 120)
+
+    @override_settings(RATE_LIMITS={"pages:contact": (2, 120)})
     def test_rate_limit_returns_429(self):
         url = reverse("pages:contact")
         statuses = [self.client.post(url, {}).status_code for _ in range(3)]

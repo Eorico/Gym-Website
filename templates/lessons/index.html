@@ -4,7 +4,7 @@
 {% include "partials/page_header.html" with title="Free Lessons" kicker="Training library" subtitle="Your own progress through 36 guided exercises." %}
 
 <section class="pixel-box pixel-box-gold mb-10 flex flex-wrap items-center gap-6 p-6">
-  <span class="text-gold">{% icon 'trophy' 'size-12' %}</span>
+  <span class="text-gold-ink">{% icon 'trophy' 'size-12' %}</span>
   <div class="min-w-60 flex-1">
     <p class="mb-2 font-pixel text-[11px]">{{ completed }} / {{ total }} lessons cleared</p>
     <progress class="pixel-progress pixel-progress-gold" value="{{ completed }}" max="{{ total }}" aria-label="Lessons cleared">{{ completed }}</progress>
@@ -23,7 +23,7 @@
       <div class="mb-3 flex items-center gap-3">
         <img src="{% static category.badge %}" alt="" class="size-10" loading="lazy">
         <div class="min-w-0">
-          <h2 class="text-[11px] group-hover:text-gold">{{ category.name }}</h2>
+          <h2 class="text-[11px] group-hover:text-blood">{{ category.name }}</h2>
           <p class="truncate text-lg text-ink-300">{{ category.tagline }}</p>
         </div>
       </div>

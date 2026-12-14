@@ -1,0 +1,19 @@
+{% extends "layouts/app.html" %}
+{% load pixel_tags %}
+{% block content %}
+{% include "partials/page_header.html" with title="Subscriptions" kicker="Admin" subtitle="Who is on which plan. Plans are a demo: no real payments." %}
+<div class="mb-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+  {% for row in overview.plans %}
+  <a href="?plan={{ row.plan.code }}" class="pixel-box pixel-box-hover reveal flex items-center gap-4 p-5 {% if request.GET.plan == row.plan.code %}pixel-box-gold{% endif %}">
+    <span class="{% cycle 'text-sky-ink' 'text-gold-ink' 'text-lime-ink' 'text-blood' %}">{% icon row.plan.icon 'size-10' %}</span>
+    <span>
+      <span class="block font-pixel text-base">{{ row.count }}</span>
+      <span class="text-lg text-ink-300">{{ row.plan.name }}{% if not row.plan.is_free %} · &#8369;{{ row.plan.price_php|thousands }}{% endif %}</span>
+    </span>
+  </a>
+  {% endfor %}
+</div>
+{% include "backoffice/_filters.html" %}
+{% include "backoffice/_user_table.html" with users=page_obj.object_list show_since=True %}
+{% include "backoffice/_pagination.html" %}
+{% endblock %}

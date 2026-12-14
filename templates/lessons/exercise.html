@@ -1,7 +1,7 @@
 {% extends "layouts/app.html" %}
 {% load static pixel_tags %}
 {% block content %}
-<a href="{{ exercise.category.get_absolute_url }}" class="mb-6 inline-flex items-center gap-2 font-pixel text-[9px] text-ink-300 hover:text-gold">{% icon 'arrow-left' 'size-4' %} {{ exercise.category.name }}</a>
+<a href="{{ exercise.category.get_absolute_url }}" class="mb-6 inline-flex items-center gap-2 font-pixel text-[9px] text-ink-300 hover:text-blood">{% icon 'arrow-left' 'size-4' %} {{ exercise.category.name }}</a>
 
 <div class="grid gap-8 lg:grid-cols-[minmax(0,26rem)_1fr]">
   <div class="pixel-box {% if is_completed %}pixel-box-lime{% else %}pixel-box-red{% endif %} self-start overflow-hidden bg-white">

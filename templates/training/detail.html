@@ -1,7 +1,7 @@
 {% extends "layouts/app.html" %}
 {% load pixel_tags %}
 {% block content %}
-<a href="{% url 'training:list' %}" class="mb-6 inline-flex items-center gap-2 font-pixel text-[9px] text-ink-300 hover:text-gold">{% icon 'arrow-left' 'size-4' %} All plans</a>
+<a href="{% url 'training:list' %}" class="mb-6 inline-flex items-center gap-2 font-pixel text-[9px] text-ink-300 hover:text-blood">{% icon 'arrow-left' 'size-4' %} All plans</a>
 <div class="mb-8 flex flex-wrap items-start justify-between gap-4">
   <div>
     <h1 class="mb-3 text-lg sm:text-xl">{{ plan.name }}</h1>
@@ -23,7 +23,7 @@
     <ol class="space-y-4">
       {% for day in plan.days.all %}
       <li class="pixel-box flex gap-4 p-4">
-        <span class="flex size-14 shrink-0 items-center justify-center bg-sky font-pixel text-[9px] text-ink-950">{{ day.get_weekday_display|slice:":3" }}</span>
+        <span class="flex size-14 shrink-0 items-center justify-center bg-sky font-pixel text-[9px] text-night">{{ day.get_weekday_display|slice:":3" }}</span>
         <div class="min-w-0 flex-1">
           <p class="font-pixel text-[11px]">{{ day.focus }}</p>
           {% if day.details %}<p class="mt-2 text-lg whitespace-pre-line text-ink-300">{{ day.details }}</p>{% endif %}

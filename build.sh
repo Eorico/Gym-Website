@@ -7,3 +7,7 @@ if command -v npm >/dev/null 2>&1; then
 fi
 python manage.py collectstatic --no-input
 python manage.py migrate --no-input
+# Create the admin account once, if ADMIN_USERNAME / ADMIN_PASSWORD are set on the host.
+if [ -n "${ADMIN_PASSWORD:-}" ]; then
+  python manage.py create_admin --if-missing
+fi

@@ -1,7 +1,7 @@
 {% extends "layouts/app.html" %}
 {% load static pixel_tags %}
 {% block content %}
-<a href="{% url 'workouts:list' %}" class="mb-6 inline-flex items-center gap-2 font-pixel text-[9px] text-ink-300 hover:text-gold">{% icon 'arrow-left' 'size-4' %} All workouts</a>
+<a href="{% url 'workouts:list' %}" class="mb-6 inline-flex items-center gap-2 font-pixel text-[9px] text-ink-300 hover:text-blood">{% icon 'arrow-left' 'size-4' %} All workouts</a>
 {% with progress=workout.progress %}
 <div class="mb-8 flex flex-wrap items-start justify-between gap-4">
   <div>
@@ -23,11 +23,11 @@
       <li class="pixel-box {% if item.done %}pixel-box-lime{% endif %} flex items-center gap-4 p-3">
         <form method="post" action="{% url 'workouts:item_toggle' pk=item.pk %}">
           {% csrf_token %}
-          <button type="submit" class="flex size-10 items-center justify-center {% if item.done %}bg-lime text-ink-950{% else %}bg-ink-950 text-ink-500 hover:text-lime{% endif %}" aria-pressed="{{ item.done|yesno:'true,false' }}" aria-label="Mark {{ item.name }} {% if item.done %}not done{% else %}done{% endif %}">{% icon 'check' 'size-5' %}</button>
+          <button type="submit" class="flex size-10 items-center justify-center {% if item.done %}bg-lime text-night{% else %}bg-ink-950 text-ink-500 hover:text-lime-ink{% endif %}" aria-pressed="{{ item.done|yesno:'true,false' }}" aria-label="Mark {{ item.name }} {% if item.done %}not done{% else %}done{% endif %}">{% icon 'check' 'size-5' %}</button>
         </form>
         {% if item.exercise %}<img src="{% static item.exercise.media %}" alt="" class="hidden size-12 bg-white object-cover sm:block" loading="lazy">{% endif %}
         <div class="min-w-0 flex-1">
-          <p class="font-pixel text-[10px] {% if item.done %}text-ink-300 line-through{% endif %}">{% if item.exercise %}<a href="{{ item.exercise.get_absolute_url }}" class="hover:text-gold">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}</p>
+          <p class="font-pixel text-[10px] {% if item.done %}text-ink-300 line-through{% endif %}">{% if item.exercise %}<a href="{{ item.exercise.get_absolute_url }}" class="hover:text-blood">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}</p>
           <p class="mt-1 text-lg text-ink-300">{{ item.sets }} × {{ item.reps }}{% if item.weight_kg %} @ {{ item.weight_kg|floatformat:"-1" }} kg{% endif %} · rest {{ item.rest_seconds }}s</p>
         </div>
         {% url 'workouts:item_delete' pk=item.pk as delete_url %}

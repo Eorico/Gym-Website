@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
+from core.testing import SeededTestCase
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
@@ -12,8 +13,9 @@ PASSWORD = "Sup3r-Secret!"
 User = get_user_model()
 
 
-class SignupLoginTests(TestCase):
+class SignupLoginTests(SeededTestCase):
     def setUp(self):
+        super().setUp()
         cache.clear()
 
     def test_signup_creates_user_profile_and_logs_in(self):
@@ -64,8 +66,9 @@ class SignupLoginTests(TestCase):
         self.assertRedirects(response, f"{reverse('accounts:login')}?next={reverse('pages:dashboard')}")
 
 
-class PasswordResetTests(TestCase):
+class PasswordResetTests(SeededTestCase):
     def setUp(self):
+        super().setUp()
         cache.clear()
 
     def test_reset_email_sent_only_for_known_address_same_response(self):
@@ -78,8 +81,9 @@ class PasswordResetTests(TestCase):
         self.assertIn("/accounts/reset/", mail.outbox[0].body)
 
 
-class ProfileAndSubscriptionTests(TestCase):
+class ProfileAndSubscriptionTests(SeededTestCase):
     def setUp(self):
+        super().setUp()
         cache.clear()
         self.user = User.objects.create_user("bob", "bob@example.com", PASSWORD)
         self.client.force_login(self.user)
