@@ -1,0 +1,41 @@
+{% extends "layouts/app.html" %}
+{% load static pixel_tags %}
+{% block content %}
+<a href="{{ exercise.category.get_absolute_url }}" class="mb-6 inline-flex items-center gap-2 font-pixel text-[9px] text-ink-300 hover:text-gold">{% icon 'arrow-left' 'size-4' %} {{ exercise.category.name }}</a>
+
+<div class="grid gap-8 lg:grid-cols-[minmax(0,26rem)_1fr]">
+  <div class="pixel-box {% if is_completed %}pixel-box-lime{% else %}pixel-box-red{% endif %} self-start overflow-hidden bg-white">
+    <img src="{% static exercise.media %}" alt="Pixel animation demonstrating {{ exercise.name }}" class="aspect-square w-full object-contain">
+  </div>
+
+  <div>
+    <p class="mb-3 font-pixel text-[9px] text-blood">{{ exercise.category.name }} lesson</p>
+    <h1 class="mb-4 text-lg sm:text-xl">{{ exercise.name }}</h1>
+    <p class="mb-6 text-2xl text-ink-300">{{ exercise.description }}</p>
+    <div class="mb-8 flex flex-wrap gap-2">
+      {% include "lessons/_toggle.html" with flag="completed" active=is_completed %}
+      {% include "lessons/_toggle.html" with flag="favorite" active=is_favorite %}
+    </div>
+
+    <form method="post" action="{% url 'workouts:add_from_lesson' exercise_id=exercise.pk %}" class="pixel-box mb-8 flex flex-wrap items-end gap-3 p-4">
+      {% csrf_token %}
+      <div class="min-w-56 flex-1">
+        <label class="pixel-label" for="workout-select">Add to workout list</label>
+        <select id="workout-select" name="workout" class="pixel-input">
+          <option value="">Quick list: My Lesson Picks</option>
+          {% for workout in workouts %}<option value="{{ workout.pk }}">{{ workout.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="pixel-btn pixel-btn-sky">{% icon 'plus' 'size-4' %} Add</button>
+    </form>
+
+    <h2 class="mb-4 text-xs">Sets &amp; reps by level</h2>
+    {% include "lessons/_levels.html" with grid="md:grid-cols-1 xl:grid-cols-3" %}
+
+    <div class="mt-8 flex justify-between gap-3">
+      {% if previous %}<a href="{{ previous.get_absolute_url }}" class="pixel-btn pixel-btn-ghost pixel-btn-sm">{% icon 'chevron-left' 'size-4' %} {{ previous.name }}</a>{% else %}<span></span>{% endif %}
+      {% if next %}<a href="{{ next.get_absolute_url }}" class="pixel-btn pixel-btn-ghost pixel-btn-sm">{{ next.name }} {% icon 'chevron-right' 'size-4' %}</a>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

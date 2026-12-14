@@ -1,0 +1,30 @@
+{% extends "layouts/app.html" %}
+{% load pixel_tags %}
+{% block content %}
+{% url 'workouts:create' as create_url %}
+{% include "partials/page_header.html" with title="Workout List" kicker="Gym sessions" subtitle="Plan sessions and tick off each exercise." action_url=create_url action_label="New workout" %}
+{% if workouts %}
+<div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+  {% for workout in workouts %}
+  {% with progress=workout.progress %}
+  <article class="pixel-box {% if progress.1 and progress.0 == progress.1 %}pixel-box-lime{% endif %} flex flex-col p-6">
+    <div class="mb-3 flex items-start justify-between gap-3">
+      <h2 class="text-xs"><a href="{{ workout.get_absolute_url }}" class="hover:text-gold">{{ workout.name }}</a></h2>
+      <span class="text-lime">{% icon 'bulletlist' 'size-6' %}</span>
+    </div>
+    <p class="mb-4 text-lg text-ink-300">{% if workout.scheduled_for %}{{ workout.scheduled_for|date:"D, M j" }}{% else %}Unscheduled{% endif %} · {{ progress.1 }} exercise{{ progress.1|pluralize }}</p>
+    <progress class="pixel-progress mb-6" value="{{ progress.0 }}" max="{{ progress.1|default:1 }}" aria-label="Completed exercises">{{ progress.0 }}</progress>
+    <div class="mt-auto flex flex-wrap gap-2">
+      <a href="{{ workout.get_absolute_url }}" class="pixel-btn pixel-btn-sm">Open</a>
+      <a href="{% url 'workouts:update' pk=workout.pk %}" class="pixel-btn pixel-btn-ghost pixel-btn-sm">{% icon 'pencil' 'size-4' %} Edit</a>
+      {% url 'workouts:delete' pk=workout.pk as delete_url %}
+      {% include "components/delete_button.html" with url=delete_url css="pixel-btn pixel-btn-ghost pixel-btn-sm" text="Delete" confirm="Delete this workout and its exercises?" %}
+    </div>
+  </article>
+  {% endwith %}
+  {% endfor %}
+</div>
+{% else %}
+{% include "components/empty_state.html" with icon="bulletlist" title="No workouts yet" text="Create a list, or add exercises straight from any free lesson." action_url=create_url action_label="Create workout" %}
+{% endif %}
+{% endblock %}

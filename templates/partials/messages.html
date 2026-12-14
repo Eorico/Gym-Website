@@ -1,0 +1,14 @@
+{% load pixel_tags %}
+{% if messages %}
+<div class="fixed right-4 bottom-4 z-50 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-3" role="status" aria-live="polite">
+  {% for message in messages %}
+  <div class="toast pixel-box toast-{{ message.tags|default:'info' }}">
+    <span class="mt-1 shrink-0 {% if message.level_tag == 'error' %}text-blood{% elif message.level_tag == 'warning' %}text-gold{% elif message.level_tag == 'success' %}text-lime{% else %}text-sky{% endif %}">
+      {% if message.level_tag == 'error' %}{% icon 'close' 'size-5' %}{% elif message.level_tag == 'success' %}{% icon 'check' 'size-5' %}{% else %}{% icon 'zap' 'size-5' %}{% endif %}
+    </span>
+    <p class="flex-1">{{ message }}</p>
+    <button type="button" class="text-ink-300 hover:text-paper" data-dismiss aria-label="Dismiss">{% icon 'close' 'size-4' %}</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

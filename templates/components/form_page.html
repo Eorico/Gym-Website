@@ -1,0 +1,14 @@
+{% extends "layouts/app.html" %}
+{% load pixel_tags %}
+{% block content %}
+{% include "partials/page_header.html" with title=page_title %}
+<form method="post" class="pixel-box max-w-2xl p-6 sm:p-8" novalidate>
+  {% csrf_token %}
+  {% include "components/form_errors.html" %}
+  {% for f in form %}{% field f %}{% endfor %}
+  <div class="mt-6 flex flex-wrap gap-3">
+    <button type="submit" class="pixel-btn">{% icon 'save' 'size-4' %} {{ submit_label }}</button>
+    <a href="{{ cancel_url }}" class="pixel-btn pixel-btn-ghost">Cancel</a>
+  </div>
+</form>
+{% endblock %}

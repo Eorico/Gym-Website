@@ -1,0 +1,19 @@
+{
+  "name": "gym-predator-ui",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Tailwind CSS build for GYM PREDATOR (pixel UI).",
+  "scripts": {
+    "assets": "node scripts/copy-assets.mjs",
+    "build:css": "tailwindcss -i ./assets/css/app.css -o ./static/css/app.css --minify",
+    "watch:css": "tailwindcss -i ./assets/css/app.css -o ./static/css/app.css --watch",
+    "build": "npm run assets && npm run build:css"
+  },
+  "devDependencies": {
+    "@fontsource/press-start-2p": "^5.3.1",
+    "@fontsource/vt323": "^5.3.1",
+    "@tailwindcss/cli": "^4.3.5",
+    "pixelarticons": "^2.4.2",
+    "tailwindcss": "^4.3.5"
+  }
+}

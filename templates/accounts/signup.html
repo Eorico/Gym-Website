@@ -1,0 +1,22 @@
+{% extends "layouts/auth.html" %}
+{% load pixel_tags %}
+{% block auth_badge %}New player{% endblock %}
+{% block auth_heading %}Start your <span class="text-blood">journey</span> today{% endblock %}
+{% block auth_copy %}Free lessons for every muscle group, your own training plans, workout lists and a food grams planner.{% endblock %}
+{% block card_title %}Create account{% endblock %}
+{% block card_subtitle %}It's free. No card needed.{% endblock %}
+{% block card %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "components/form_errors.html" %}
+  <div class="grid gap-x-4 sm:grid-cols-2">
+    {% field form.username %}
+    {% field form.display_name %}
+  </div>
+  {% field form.email %}
+  {% field form.password1 "At least 8 characters, not too common, not all numbers." %}
+  {% field form.password2 %}
+  <button type="submit" class="pixel-btn mt-2 w-full">{% icon 'human-arms-up' 'size-4' %} Create my player</button>
+</form>
+<p class="mt-6 text-center text-lg text-ink-300">Already training with us? <a href="{% url 'accounts:login' %}" class="pixel-link">Log in</a></p>
+{% endblock %}

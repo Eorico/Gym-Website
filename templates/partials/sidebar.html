@@ -1,0 +1,33 @@
+{% load static pixel_tags %}
+<aside id="sidebar" class="sidebar" aria-label="App navigation">
+  <div class="relative bg-ink-850 px-5 pt-6 pb-5">
+    <button type="button" class="icon-btn absolute top-3 right-3 lg:hidden" data-sidebar-toggle aria-label="Close navigation">{% icon 'close' 'size-4' %}</button>
+    <a href="{% url 'accounts:profile' %}" class="group flex items-center gap-4">
+      <img src="{{ user.profile.avatar_url }}" alt="Your avatar" width="64" height="64" class="pixel-avatar size-16 shrink-0">
+      <span class="min-w-0">
+        <span class="block truncate font-pixel text-[11px] text-paper group-hover:text-gold">{{ user.profile.name }}</span>
+        <span class="mt-1 block truncate text-lg text-ink-300">@{{ user.get_username }}</span>
+      </span>
+    </a>
+    <a href="{% url 'accounts:subscription' %}" class="pixel-badge {% if user.profile.plan == 'free' %}{% else %}pixel-badge-gold{% endif %} mt-4">
+      {% icon user.profile.plan_info.icon 'size-3' %} {{ user.profile.plan_info.name }}
+    </a>
+  </div>
+  <div class="h-1 w-full bg-[repeating-linear-gradient(90deg,var(--color-blood)_0_8px,transparent_8px_12px)]"></div>
+
+  <nav class="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Sections">
+    {% for item in app_nav %}
+      <a href="{{ item.url }}" class="nav-link" {% if active_nav == item.url_name %}aria-current="page"{% endif %}>
+        {% icon item.icon 'size-5' %}<span>{{ item.label }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+
+  <div class="space-y-1 p-3">
+    <a href="{% url 'pages:home' %}" class="nav-link">{% icon 'arrow-left' 'size-5' %}<span>Back to site</span></a>
+    <form method="post" action="{% url 'accounts:logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="nav-link w-full text-blood hover:text-white">{% icon 'logout' 'size-5' %}<span>Log out</span></button>
+    </form>
+  </div>
+</aside>

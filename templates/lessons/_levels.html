@@ -1,0 +1,12 @@
+{% load pixel_tags %}
+<div class="grid gap-4 {{ grid|default:'md:grid-cols-3' }}">
+  {% for level in levels %}
+  <div class="pixel-box p-4">
+    <p class="mb-2 flex items-center gap-2 font-pixel text-[10px] {% cycle 'text-lime' 'text-gold' 'text-blood' %}">{% icon level.icon 'size-4' %}{{ level.name }}</p>
+    <p class="mb-2 font-pixel text-[9px] text-paper">{{ level.scheme }}</p>
+    <ul class="list-inside list-['»_'] space-y-1 text-lg text-ink-300">
+      {% for tip in level.tips %}<li>{{ tip }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+</div>

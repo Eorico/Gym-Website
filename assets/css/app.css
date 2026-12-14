@@ -1,0 +1,303 @@
+@import "tailwindcss";
+
+/* Scan Django templates and the small JS file for class names. */
+@source "../../templates";
+@source "../../static/js";
+@source "../../core";
+@source "../../accounts";
+@source "../../lessons";
+@source "../../nutrition";
+@source "../../pages";
+@source "../../training";
+@source "../../workouts";
+
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("../fonts/press-start-2p.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "VT323";
+  src: url("../fonts/vt323.woff2") format("woff2");
+  font-display: swap;
+}
+
+@theme {
+  --font-pixel: "Press Start 2P", ui-monospace, monospace;
+  --font-body: "VT323", ui-monospace, monospace;
+
+  --color-ink-950: #0b0a14;
+  --color-ink-900: #14122a;
+  --color-ink-850: #1a1733;
+  --color-ink-800: #211d40;
+  --color-ink-700: #2f2a5a;
+  --color-ink-500: #5b5690;
+  --color-ink-300: #a9a5d4;
+  --color-paper: #f4f1ff;
+
+  --color-blood: #ff3b3b;
+  --color-blood-dark: #b3122a;
+  --color-gold: #ffd23f;
+  --color-lime: #3ddc84;
+  --color-sky: #4cc9f0;
+  --color-grape: #b572ff;
+
+  --px: 4px;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Base                                                                      */
+/* ------------------------------------------------------------------------ */
+@layer base {
+  html {
+    -webkit-font-smoothing: none;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-ink-950 font-body text-xl leading-snug text-paper antialiased;
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  h1, h2, h3, h4, .font-pixel {
+    font-family: var(--font-pixel);
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+  }
+
+  img, .pixelated {
+    image-rendering: pixelated;
+  }
+
+  ::selection {
+    background: var(--color-blood);
+    color: white;
+  }
+
+  :focus-visible {
+    outline: var(--px) solid var(--color-gold);
+    outline-offset: var(--px);
+  }
+
+  a {
+    @apply transition-colors;
+  }
+
+  dialog::backdrop {
+    background: rgb(11 10 20 / 0.8);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* Pixel components                                                          */
+/* ------------------------------------------------------------------------ */
+@layer components {
+  /* Stepped 4px border with notched corners + hard drop shadow. */
+  .pixel-box {
+    --edge: var(--color-ink-700);
+    --drop: rgb(0 0 0 / 0.5);
+    @apply bg-ink-900;
+    margin: var(--px);
+    box-shadow:
+      0 calc(var(--px) * -1) 0 0 var(--edge),
+      0 var(--px) 0 0 var(--edge),
+      calc(var(--px) * -1) 0 0 0 var(--edge),
+      var(--px) 0 0 0 var(--edge),
+      calc(var(--px) * 2) calc(var(--px) * 2) 0 0 var(--drop);
+  }
+
+  .pixel-box-hover {
+    @apply transition-transform duration-100;
+  }
+  .pixel-box-hover:hover {
+    --edge: var(--color-gold);
+    transform: translate(-2px, -2px);
+  }
+
+  .pixel-box-red { --edge: var(--color-blood); }
+  .pixel-box-gold { --edge: var(--color-gold); }
+  .pixel-box-lime { --edge: var(--color-lime); }
+  .pixel-box-sky { --edge: var(--color-sky); }
+
+  /* Buttons ------------------------------------------------------------- */
+  .pixel-btn {
+    --btn-bg: var(--color-blood);
+    --btn-fg: #fff;
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 px-4 py-3 font-pixel text-[10px] uppercase select-none;
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    margin: var(--px);
+    box-shadow:
+      inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 rgb(0 0 0 / 0.35),
+      inset var(--px) var(--px) 0 0 rgb(255 255 255 / 0.25),
+      0 calc(var(--px) * -1) 0 0 #000,
+      0 var(--px) 0 0 #000,
+      calc(var(--px) * -1) 0 0 0 #000,
+      var(--px) 0 0 0 #000;
+    transition: transform 80ms steps(2), filter 80ms;
+  }
+  .pixel-btn:hover { filter: brightness(1.12); }
+  .pixel-btn:active { transform: translate(2px, 2px); }
+  .pixel-btn:disabled, .pixel-btn[aria-disabled="true"] {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .pixel-btn-gold { --btn-bg: var(--color-gold); --btn-fg: var(--color-ink-950); }
+  .pixel-btn-lime { --btn-bg: var(--color-lime); --btn-fg: var(--color-ink-950); }
+  .pixel-btn-sky { --btn-bg: var(--color-sky); --btn-fg: var(--color-ink-950); }
+  .pixel-btn-ghost { --btn-bg: var(--color-ink-800); --btn-fg: var(--color-paper); }
+  .pixel-btn-sm { @apply px-3 py-2 text-[8px]; }
+
+  .icon-btn {
+    @apply inline-flex size-9 cursor-pointer items-center justify-center bg-ink-800 text-ink-300 hover:bg-blood hover:text-white;
+    box-shadow: inset -3px -3px 0 0 rgb(0 0 0 / 0.35);
+  }
+
+  /* Forms --------------------------------------------------------------- */
+  .pixel-input {
+    @apply block w-full bg-ink-950 px-3 py-2 font-body text-xl text-paper placeholder:text-ink-500;
+    margin: var(--px) 0;
+    border: 0;
+    box-shadow:
+      0 calc(var(--px) * -1) 0 0 var(--color-ink-700),
+      0 var(--px) 0 0 var(--color-ink-700),
+      calc(var(--px) * -1) 0 0 0 var(--color-ink-700),
+      var(--px) 0 0 0 var(--color-ink-700);
+    outline: none;
+    width: calc(100% - var(--px) * 2);
+    margin-inline: var(--px);
+  }
+  .pixel-input:focus {
+    box-shadow:
+      0 calc(var(--px) * -1) 0 0 var(--color-sky),
+      0 var(--px) 0 0 var(--color-sky),
+      calc(var(--px) * -1) 0 0 0 var(--color-sky),
+      var(--px) 0 0 0 var(--color-sky);
+  }
+  .pixel-input[aria-invalid="true"], .has-error .pixel-input {
+    box-shadow:
+      0 calc(var(--px) * -1) 0 0 var(--color-blood),
+      0 var(--px) 0 0 var(--color-blood),
+      calc(var(--px) * -1) 0 0 0 var(--color-blood),
+      var(--px) 0 0 0 var(--color-blood);
+  }
+  select.pixel-input { @apply cursor-pointer; }
+  input[type="file"].pixel-input { @apply cursor-pointer py-3 text-lg; }
+  input[type="file"].pixel-input::file-selector-button {
+    @apply mr-3 cursor-pointer border-0 bg-ink-700 px-3 py-1 font-pixel text-[8px] text-paper uppercase;
+  }
+  input[type="date"].pixel-input::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+
+  .pixel-checkbox {
+    @apply relative size-5 shrink-0 cursor-pointer appearance-none bg-ink-950;
+    box-shadow: 0 0 0 var(--px) var(--color-ink-700);
+  }
+  .pixel-checkbox:checked {
+    @apply bg-lime;
+    box-shadow: 0 0 0 var(--px) var(--color-ink-700), inset 0 0 0 var(--px) var(--color-ink-950);
+  }
+
+  .pixel-label {
+    @apply mb-1 block font-pixel text-[9px] tracking-wide text-ink-300 uppercase;
+  }
+
+  /* Progress bar (native <progress>, segmented look) ------------------- */
+  .pixel-progress {
+    --bar: var(--color-lime);
+    @apply block h-4 w-full appearance-none bg-ink-950;
+    border: 0;
+    box-shadow: 0 0 0 var(--px) var(--color-ink-700);
+  }
+  .pixel-progress::-webkit-progress-bar { background: var(--color-ink-950); }
+  .pixel-progress::-webkit-progress-value {
+    background: repeating-linear-gradient(90deg, var(--bar) 0 8px, transparent 8px 10px);
+  }
+  .pixel-progress::-moz-progress-bar {
+    background: repeating-linear-gradient(90deg, var(--bar) 0 8px, transparent 8px 10px);
+  }
+  .pixel-progress-red { --bar: var(--color-blood); }
+  .pixel-progress-gold { --bar: var(--color-gold); }
+  .pixel-progress-sky { --bar: var(--color-sky); }
+  .pixel-progress-grape { --bar: var(--color-grape); }
+
+  /* Small bits ---------------------------------------------------------- */
+  .pixel-badge {
+    @apply inline-flex items-center gap-1 bg-ink-800 px-2 py-1 font-pixel text-[8px] text-paper uppercase;
+    box-shadow: inset -2px -2px 0 0 rgb(0 0 0 / 0.4);
+  }
+  .pixel-badge-red { @apply bg-blood text-white; }
+  .pixel-badge-gold { @apply bg-gold text-ink-950; }
+  .pixel-badge-lime { @apply bg-lime text-ink-950; }
+  .pixel-badge-sky { @apply bg-sky text-ink-950; }
+
+  .pixel-divider {
+    @apply my-6 h-1 w-full;
+    background: repeating-linear-gradient(90deg, var(--color-ink-700) 0 8px, transparent 8px 16px);
+  }
+
+  .pixel-avatar {
+    @apply bg-ink-950 object-cover;
+    box-shadow: 0 0 0 var(--px) var(--color-gold), 0 0 0 calc(var(--px) * 2) #000;
+  }
+
+  .pixel-link {
+    @apply text-sky underline decoration-2 underline-offset-4 hover:text-gold;
+  }
+
+  .blink { animation: blink 1s steps(2, start) infinite; }
+  .float-8bit { animation: float-8bit 2.4s steps(4) infinite; }
+
+  /* Sidebar -------------------------------------------------------------- */
+  .nav-link {
+    @apply flex items-center gap-3 px-3 py-2 font-pixel text-[9px] text-ink-300 uppercase hover:bg-ink-800 hover:text-paper;
+  }
+  .nav-link[aria-current="page"] {
+    @apply bg-blood text-white;
+    box-shadow: inset -4px -4px 0 0 rgb(0 0 0 / 0.3);
+  }
+
+  .sidebar {
+    @apply fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col bg-ink-900 transition-transform duration-200 lg:translate-x-0;
+    box-shadow: var(--px) 0 0 0 var(--color-ink-700);
+  }
+  .sidebar.is-open { @apply translate-x-0; }
+
+  /* Flash messages ------------------------------------------------------- */
+  .toast {
+    @apply flex items-start gap-3 px-4 py-3;
+    animation: toast-in 240ms steps(4);
+  }
+  .toast-success { --edge: var(--color-lime); }
+  .toast-error { --edge: var(--color-blood); }
+  .toast-warning { --edge: var(--color-gold); }
+  .toast-info { --edge: var(--color-sky); }
+  .toast.is-leaving { animation: toast-out 240ms steps(4) forwards; }
+}
+
+@keyframes blink {
+  to { visibility: hidden; }
+}
+@keyframes float-8bit {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes toast-in {
+  from { transform: translateX(32px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes toast-out {
+  to { transform: translateX(32px); opacity: 0; }
+}

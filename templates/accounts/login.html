@@ -1,0 +1,21 @@
+{% extends "layouts/auth.html" %}
+{% load pixel_tags %}
+{% block auth_heading %}Continue your <span class="text-blood">quest</span>{% endblock %}
+{% block auth_copy %}Your lessons, training plans, workout lists and food log are waiting where you left them.{% endblock %}
+{% block card_title %}Log in{% endblock %}
+{% block card_subtitle %}Use your username or email.{% endblock %}
+{% block card %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% include "components/form_errors.html" %}
+  {% field form.identifier %}
+  {% field form.password %}
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    {% field form.remember %}
+    <a href="{% url 'accounts:password_reset' %}" class="pixel-link text-lg">Forgot password?</a>
+  </div>
+  <button type="submit" class="pixel-btn w-full">{% icon 'login' 'size-4' %} Press start</button>
+</form>
+<p class="mt-6 text-center text-lg text-ink-300">New here? <a href="{% url 'accounts:signup' %}" class="pixel-link">Create an account</a></p>
+{% endblock %}

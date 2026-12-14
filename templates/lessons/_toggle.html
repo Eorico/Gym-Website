@@ -1,0 +1,14 @@
+{% load pixel_tags %}
+<form method="post" action="{% url 'lessons:toggle' pk=exercise.pk flag=flag %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  {% if flag == "completed" %}
+    <button type="submit" class="pixel-btn pixel-btn-sm {% if active %}pixel-btn-ghost{% else %}pixel-btn-lime{% endif %}" aria-pressed="{{ active|yesno:'true,false' }}">
+      {% icon 'check' 'size-4' %} {% if active %}Undo{% else %}Mark done{% endif %}
+    </button>
+  {% else %}
+    <button type="submit" class="pixel-btn pixel-btn-sm pixel-btn-ghost {% if active %}text-blood{% endif %}" aria-pressed="{{ active|yesno:'true,false' }}" aria-label="{% if active %}Remove from{% else %}Add to{% endif %} favorites">
+      {% icon 'heart' 'size-4' %}
+    </button>
+  {% endif %}
+</form>

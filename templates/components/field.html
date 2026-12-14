@@ -1,0 +1,14 @@
+{% load pixel_tags %}
+<div class="mb-4 {% if field.errors %}has-error{% endif %}">
+  {% if field.widget_type == 'checkbox' %}
+    <label class="flex cursor-pointer items-center gap-3 text-xl" for="{{ field.id_for_label }}">{{ field }} {{ field.label }}</label>
+  {% else %}
+    <label class="pixel-label" for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="text-ink-500">(optional)</span>{% endif %}</label>
+    {{ field }}
+  {% endif %}
+  {% if field.errors %}
+    {% for error in field.errors %}<p class="mt-2 flex items-center gap-2 text-lg text-blood">{% icon 'close' 'size-4' %}{{ error }}</p>{% endfor %}
+  {% elif hint or field.help_text %}
+    <p class="mt-2 text-lg text-ink-500">{{ hint|default:field.help_text }}</p>
+  {% endif %}
+</div>

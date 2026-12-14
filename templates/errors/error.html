@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body %}
+<main id="main" class="flex min-h-screen flex-col items-center justify-center gap-6 px-4 text-center">
+  <img src="{% static 'pixel/img/logo.png' %}" alt="" class="float-8bit size-28">
+  <p class="font-pixel text-4xl text-blood">{{ code }}</p>
+  <h1 class="text-base">{{ title }}<span class="blink text-gold">_</span></h1>
+  <p class="max-w-md text-2xl text-ink-300">{{ text }}</p>
+  <a href="/" class="pixel-btn">Back to start</a>
+</main>
+{% endblock %}

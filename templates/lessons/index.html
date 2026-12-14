@@ -1,0 +1,55 @@
+{% extends "layouts/app.html" %}
+{% load static pixel_tags %}
+{% block content %}
+{% include "partials/page_header.html" with title="Free Lessons" kicker="Training library" subtitle="Your own progress through 36 guided exercises." %}
+
+<section class="pixel-box pixel-box-gold mb-10 flex flex-wrap items-center gap-6 p-6">
+  <span class="text-gold">{% icon 'trophy' 'size-12' %}</span>
+  <div class="min-w-60 flex-1">
+    <p class="mb-2 font-pixel text-[11px]">{{ completed }} / {{ total }} lessons cleared</p>
+    <progress class="pixel-progress pixel-progress-gold" value="{{ completed }}" max="{{ total }}" aria-label="Lessons cleared">{{ completed }}</progress>
+  </div>
+</section>
+
+<div class="mb-12 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+  {% for item in category_progress %}
+  {% with category=item.category %}
+  <a href="{{ category.get_absolute_url }}" class="pixel-box pixel-box-hover group block overflow-hidden">
+    <div class="relative">
+      <img src="{% static category.cover %}" alt="" class="aspect-video w-full object-cover" loading="lazy">
+      {% if item.percent == 100 %}<span class="pixel-badge pixel-badge-lime absolute top-3 right-3">{% icon 'check' 'size-3' %} Cleared</span>{% endif %}
+    </div>
+    <div class="p-4">
+      <div class="mb-3 flex items-center gap-3">
+        <img src="{% static category.badge %}" alt="" class="size-10" loading="lazy">
+        <div class="min-w-0">
+          <h2 class="text-[11px] group-hover:text-gold">{{ category.name }}</h2>
+          <p class="truncate text-lg text-ink-300">{{ category.tagline }}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <progress class="pixel-progress pixel-progress-red" value="{{ item.completed }}" max="{{ item.total }}" aria-label="{{ category.name }} progress">{{ item.percent }}%</progress>
+        <span class="shrink-0 font-pixel text-[9px] text-ink-300">{{ item.completed }}/{{ item.total }}</span>
+      </div>
+    </div>
+  </a>
+  {% endwith %}
+  {% endfor %}
+</div>
+
+<section aria-labelledby="fav-heading">
+  <h2 id="fav-heading" class="mb-6 flex items-center gap-3 text-sm"><span class="text-blood">{% icon 'heart' 'size-5' %}</span>Favorites</h2>
+  {% if favorites %}
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {% for exercise in favorites %}
+    <a href="{{ exercise.get_absolute_url }}" class="pixel-box pixel-box-hover flex items-center gap-3 p-3">
+      <img src="{% static exercise.media %}" alt="" class="size-16 bg-white object-cover" loading="lazy">
+      <span class="font-pixel text-[9px]">{{ exercise.name }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-xl text-ink-300">Tap the heart on any exercise to keep it here.</p>
+  {% endif %}
+</section>
+{% endblock %}

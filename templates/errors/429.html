@@ -1,0 +1,11 @@
+{% extends "errors/error.html" %}
+{% block body %}
+{% with code=429 title="Slow down, champ" %}
+<main id="main" class="flex min-h-screen flex-col items-center justify-center gap-6 px-4 text-center">
+  <p class="font-pixel text-4xl text-gold">429</p>
+  <h1 class="text-base">Too many tries</h1>
+  <p class="max-w-md text-2xl text-ink-300">Take a rest set. You can try again in about {{ retry_after }} seconds.</p>
+  <a href="/" class="pixel-btn">Back to start</a>
+</main>
+{% endwith %}
+{% endblock %}

@@ -1,2 +1,0 @@
-web: ggunicorn EoWeb.wsgi:application
-
